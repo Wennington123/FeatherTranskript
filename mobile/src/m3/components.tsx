@@ -2,7 +2,7 @@ import React, {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
 } from 'react';
 import {
-  ActivityIndicator, Animated, Platform, Pressable, ScrollView, StyleSheet,
+  Animated, Platform, Pressable, ScrollView, StyleSheet,
   Text, TextInput, View, type StyleProp, type TextInputProps, type TextStyle,
   type ViewStyle,
 } from 'react-native';
@@ -12,6 +12,26 @@ import { withAlpha } from './colors';
 import { useM3, type M3Theme } from './theme';
 
 export type IconName = React.ComponentProps<typeof MaterialIcons>['name'];
+
+/** Indicador de progresso circular que não depende da animação nativa do sistema. */
+export function Spinner({ color, size = 18 }: { color: string; size?: number }) {
+  const spin = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.timing(spin, { toValue: 1, duration: 900, easing: (v) => v, useNativeDriver: false }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [spin]);
+  return (
+    <Animated.View
+      accessibilityRole="progressbar"
+      style={{ transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}
+    >
+      <MaterialIcons name="autorenew" size={size} color={color} />
+    </Animated.View>
+  );
+}
 
 /* -------------------------------------------------------------------------- */
 /* Button                                                                     */
@@ -71,14 +91,8 @@ export function Button({
         style,
       ]}
     >
-      {loading ? (
-        <ActivityIndicator size="small" color={p.fg} />
-      ) : (
-        <>
-          {icon ? <MaterialIcons name={icon} size={18} color={p.fg} /> : null}
-          <Text style={[t.type.labelLarge, { color: p.fg }]} numberOfLines={1}>{label}</Text>
-        </>
-      )}
+      {loading ? <Spinner color={p.fg} size={18} /> : icon ? <MaterialIcons name={icon} size={18} color={p.fg} /> : null}
+      <Text style={[t.type.labelLarge, { color: p.fg }]} numberOfLines={1}>{label}</Text>
     </Pressable>
   );
 }
@@ -425,11 +439,7 @@ export function ExtendedFab({
         style,
       ]}
     >
-      {loading ? (
-        <ActivityIndicator size="small" color={fg} />
-      ) : (
-        <MaterialIcons name={icon} size={24} color={fg} />
-      )}
+      {loading ? <Spinner color={fg} size={22} /> : <MaterialIcons name={icon} size={24} color={fg} />}
       <Text style={[t.type.labelLarge, { color: fg }]}>{label}</Text>
     </Pressable>
   );

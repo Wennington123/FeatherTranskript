@@ -17,8 +17,7 @@ import {
 
 type Mode = 'sequential' | 'realtime';
 const feather = Image.resolveAssetSource(require('../../assets/feathertlogo.png')).uri;
-const markLight = Image.resolveAssetSource(require('../../assets/mark-deep.png')).uri;
-const markDark = Image.resolveAssetSource(require('../../assets/mark-cream.png')).uri;
+const iconSource = require('../../assets/icon.png');
 const getmep = Image.resolveAssetSource(require('../../assets/getmeplogo.png')).uri;
 const pixQr = Image.resolveAssetSource(require('../../assets/pix_qrcode.png')).uri;
 
@@ -136,13 +135,11 @@ export function HomeScreen() {
         title="FeatherTranskript"
         style={{ paddingTop: insets.top + 8, paddingBottom: 8, paddingLeft: 8 }}
         leading={
-          <View style={[styles.appBarAvatar, { backgroundColor: t.colors.primaryContainer }]}>
-            <Image
-              accessibilityIgnoresInvertColors
-              source={{ uri: t.dark ? markDark : markLight }}
-              style={styles.appBarLogo}
-            />
-          </View>
+          <Image
+            accessibilityIgnoresInvertColors
+            source={iconSource}
+            style={styles.appBarLogo}
+          />
         }
         actions={
           <IconButton
@@ -231,7 +228,7 @@ export function HomeScreen() {
             <Button
               label="Carregar modelo de IA"
               icon="download"
-              variant="tonal"
+              variant="filled"
               loading={loading}
               onPress={loadEngine}
               fullWidth
@@ -337,8 +334,7 @@ function toSrt(text: string): string {
 }
 
 const styles = StyleSheet.create({
-  appBarAvatar: { width: 40, height: 40, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  appBarLogo: { width: 26, height: 26, resizeMode: 'contain' },
+  appBarLogo: { width: 36, height: 36, borderRadius: 9, resizeMode: 'contain' },
   hero: { gap: 4, marginTop: 4 },
   sectionLabel: { marginTop: 16, marginBottom: 8 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

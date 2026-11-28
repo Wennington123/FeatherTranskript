@@ -14,8 +14,9 @@ const MODEL_URLS: Record<WhisperModelSize, string> = {
   'large-v3': 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3.bin',
 };
 
+// O VAD vive no repositório ggml-org/whisper-vad (o antigo ggerganov/whisper.cpp não o hospeda mais).
 const VAD_URL =
-  'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-silero-v6.2.0.bin';
+  'https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v6.2.0.bin';
 
 const MODELS_DIR = `${FileSystem.documentDirectory}models/`;
 
@@ -50,6 +51,13 @@ async function downloadFile(url: string, dest: string, onProgress?: (p: number) 
   if (!result || !result.uri) {
     throw new Error('Falha no download do modelo.');
   }
+  // O servidor pode responder 200 com uma página de erro pequena — nunca aceitar isso como modelo.
+  const info = await FileSystem.getInfoAsync(dest);
+  const size = info.exists && !info.isDirectory ? info.size ?? 0 : 0;
+  if (size < 100 * 1024) {
+    await FileSystem.deleteAsync(dest, { idempotent: true });
+    throw new Error('Arquivo do modelo inválido (download incompleto).');
+  }
   return result.uri;
 }
 
@@ -63,7 +71,8 @@ async function getModelPath(size: WhisperModelSize, onProgress?: (p: number) => 
 async function getVadPath(onProgress?: (p: number) => void) {
   const local = `${MODELS_DIR}${vadFileName()}`;
   const info = await FileSystem.getInfoAsync(local);
-  if (info.exists) return local;
+  if (info.exists && !info.isDirectory && (info.size ?? 0) > 100 * 1024) return local;
+  if (info.exists) await FileSystem.deleteAsync(local, { idempotent: true });
   return downloadFile(VAD_URL, local, onProgress);
 }
 
