@@ -12,6 +12,7 @@
     "ios": "expo run:ios"
   },
   "dependencies": {
+    "@expo/vector-icons": "^14.0.4",
     "@fugood/react-native-audio-pcm-stream": "^1.1.4",
     "expo": "~52.0.0",
     "expo-asset": "~11.0.5",
@@ -19,10 +20,12 @@
     "expo-constants": "~17.0.0",
     "expo-document-picker": "~13.0.0",
     "expo-file-system": "~18.0.0",
+    "expo-font": "~13.0.4",
     "expo-media-library": "~17.0.0",
     "expo-modules-core": "~2.0.6",
     "expo-sharing": "~13.0.0",
     "expo-status-bar": "~2.0.0",
+    "expo-system-ui": "~4.0.9",
     "react": "18.3.1",
     "react-native": "0.76.9",
     "react-native-fs": "^2.20.0",
