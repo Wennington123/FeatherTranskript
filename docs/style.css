@@ -1,21 +1,22 @@
 :root {
   --getmep-green: #4CAF50;
-  --getmep-blue: #2196F3;
-  --getmep-dark-blue: #1565C0;
-  --feather-teal: #00897B;
-  --feather-coral: #FF7043;
-  --feather-dark: #263238;
-  --text: #455A64;
-  --bg: #f8fafc;
-  --card: #ffffff;
-  --border: #E0E0E0;
+  --getmep-blue: #38656A;
+  --getmep-dark-blue: #2F5D33;
+  --feather-teal: #38656A;
+  --feather-coral: #BA1A1A;
+  --feather-dark: #2F5D33;
+  --text: #1B2A1D;
+  --text-muted: #5B6B5D;
+  --bg: #F1F5EC;
+  --card: #FFFFFF;
+  --border: #C2C9BD;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+  background: var(--bg);
   color: var(--text);
   line-height: 1.7;
   min-height: 100vh;
@@ -63,9 +64,9 @@ nav a.link:hover { color: var(--getmep-blue); }
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
 }
 .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18); }
-.btn.green { background: linear-gradient(135deg, var(--getmep-green), #66BB6A); }
-.btn.blue { background: linear-gradient(135deg, var(--getmep-blue), #42A5F5); }
-.btn.teal { background: linear-gradient(135deg, var(--feather-teal), #26A69A); }
+.btn.green { background: var(--getmep-green); }
+.btn.blue { background: var(--getmep-blue); }
+.btn.teal { background: var(--feather-teal); }
 .btn.gray { background: #90A4AE; }
 .download-note { text-align: center; font-size: 0.9em; color: #78909C; margin-bottom: 30px; }
 
@@ -123,3 +124,14 @@ footer a:hover { text-decoration: underline; }
 }
 .support-box .copy-btn { border: none; cursor: pointer; font-family: inherit; }
 .support-box .pix-tip { font-size: 0.85em; color: #00695C; font-style: italic; margin-top: 10px; }
+
+/* --- Identidade visual 2026 ------------------------------------------------- */
+@font-face { font-family: 'Manrope'; src: url('fonts/Manrope-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Manrope'; src: url('fonts/Manrope-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Manrope'; src: url('fonts/Manrope-Bold.ttf') format('truetype'); font-weight: 700 800; font-display: swap; }
+
+body { font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.brand-tail { color: var(--getmep-green); }
+.brand img { object-fit: contain; }
+.hero-logo { width: min(560px, 92%); height: auto; margin: 8px auto 4px; display: block; }
+.btn { border-radius: 999px; }
