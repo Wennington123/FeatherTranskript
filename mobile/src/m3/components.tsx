@@ -338,6 +338,17 @@ export function TextField({
 export function LinearProgress({ progress }: { progress?: number }) {
   const t = useM3();
   const c = t.colors;
+  const slide = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (progress != null) return;
+    const loop = Animated.loop(
+      Animated.timing(slide, { toValue: 1, duration: 1400, useNativeDriver: true }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [progress, slide]);
+
   return (
     <View
       accessibilityRole="progressbar"
@@ -345,7 +356,19 @@ export function LinearProgress({ progress }: { progress?: number }) {
       style={[styles.linearTrack, { backgroundColor: withAlpha(c.primary, 0.24) }]}
     >
       {progress == null ? (
-        <ActivityIndicator size="small" color={c.primary} style={styles.linearIndeterminate} />
+        <Animated.View
+          style={{
+            width: '40%',
+            height: '100%',
+            backgroundColor: c.primary,
+            borderRadius: t.shape.full,
+            transform: [
+              {
+                translateX: slide.interpolate({ inputRange: [0, 1], outputRange: [-160, 420] }),
+              },
+            ],
+          }}
+        />
       ) : (
         <View
           style={{
@@ -598,7 +621,6 @@ const styles = StyleSheet.create({
   },
   textField: { borderBottomWidth: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12, gap: 2 },
   linearTrack: { height: 4, borderRadius: 999, overflow: 'hidden', justifyContent: 'center' },
-  linearIndeterminate: { transform: [{ scale: 0.5 }] },
   fab: {
     minHeight: 56,
     flexDirection: 'row',

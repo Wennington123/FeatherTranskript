@@ -6,11 +6,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#f8fafc"
-    },
     "assetBundlePatterns": [
       "**/*"
     ],
@@ -41,6 +36,19 @@
       "userInterfaceStyle": "automatic"
     },
     "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#F7FBF1",
+          "dark": {
+            "image": "./assets/splash-dark.png",
+            "backgroundColor": "#10140F"
+          }
+        }
+      ],
       "expo-av",
       "expo-system-ui",
       "./plugins/withDayNightTheme.js",

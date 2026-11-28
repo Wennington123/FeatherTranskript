@@ -3,6 +3,7 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system';
 import { MaterialIcons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WhisperEngine, type WhisperModelSize, type LoadedEngine } from '../WhisperEngine';
 import { useMicrophonePermission } from '../Permissions';
@@ -16,6 +17,7 @@ import {
 
 type Mode = 'sequential' | 'realtime';
 const feather = Image.resolveAssetSource(require('../../assets/feathertlogo.png')).uri;
+const appIcon = Image.resolveAssetSource(require('../../assets/feather-mark.png')).uri;
 const getmep = Image.resolveAssetSource(require('../../assets/getmeplogo.png')).uri;
 const pixQr = Image.resolveAssetSource(require('../../assets/pix_qrcode.png')).uri;
 
@@ -26,6 +28,8 @@ const MODELS: { size: WhisperModelSize; hint: string }[] = [
   { size: 'medium', hint: '~1,5 GB' },
   { size: 'large-v3', hint: '~3 GB' },
 ];
+
+const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 
 const LANG_LABEL: Record<LangOption, string> = { pt: 'PT-BR', en: 'Inglês', auto: 'Detectar' };
 
@@ -131,11 +135,13 @@ export function HomeScreen() {
         title="FeatherTranskript"
         style={{ paddingTop: insets.top + 8, paddingBottom: 8, paddingLeft: 8 }}
         leading={
-          <Image
-            accessibilityIgnoresInvertColors
-            source={{ uri: feather }}
-            style={styles.appBarLogo}
-          />
+          <View style={[styles.appBarAvatar, { backgroundColor: t.colors.primaryContainer }]}>
+            <Image
+              accessibilityIgnoresInvertColors
+              source={{ uri: appIcon }}
+              style={styles.appBarLogo}
+            />
+          </View>
         }
         actions={
           <IconButton
@@ -214,9 +220,9 @@ export function HomeScreen() {
             }
           />
 
-          {loading || (!engine && !loading) ? (
+          {loading ? (
             <View style={styles.progressWrap}>
-              <LinearProgress progress={loading ? progress ?? undefined : 0} />
+              <LinearProgress progress={progress ?? undefined} />
             </View>
           ) : null}
 
@@ -290,7 +296,9 @@ export function HomeScreen() {
           <View style={styles.logosRow}>
             <Image source={{ uri: feather }} style={styles.footerLogo} />
             <MaterialIcons name="close" size={20} color={t.colors.onSurfaceVariant} />
-            <Image source={{ uri: getmep }} style={styles.footerLogoGetmep} />
+            <View style={styles.footerGetmepWrap}>
+              <Image source={{ uri: getmep }} style={styles.footerLogoGetmep} />
+            </View>
           </View>
           <Divider style={styles.divider} />
           <Text style={[t.type.titleSmall, styles.center, { color: t.colors.onSurface }]}>
@@ -303,7 +311,7 @@ export function HomeScreen() {
             🌐 getmep-study.vercel.app · 📧 wenningtondiasx25@gmail.com
           </Text>
           <Text style={[t.type.labelSmall, styles.center, { color: t.colors.onSurfaceVariant, marginTop: 8 }]}>
-            FeatherTranskript v1.0 · OpenAI Whisper (on-device)
+            FeatherTranskript v{APP_VERSION} · OpenAI Whisper (on-device)
           </Text>
         </Card>
       </Screen>
@@ -328,7 +336,8 @@ function toSrt(text: string): string {
 }
 
 const styles = StyleSheet.create({
-  appBarLogo: { width: 40, height: 40, borderRadius: 999 },
+  appBarAvatar: { width: 40, height: 40, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  appBarLogo: { width: 26, height: 26, resizeMode: 'contain' },
   hero: { gap: 4, marginTop: 4 },
   sectionLabel: { marginTop: 16, marginBottom: 8 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -349,7 +358,8 @@ const styles = StyleSheet.create({
   pixTip: { textAlign: 'center', marginTop: 12 },
   logosRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 },
   footerLogo: { width: 48, height: 48, resizeMode: 'contain' },
-  footerLogoGetmep: { width: 110, height: 48, resizeMode: 'contain' },
+  footerGetmepWrap: { backgroundColor: '#FFFFFF', borderRadius: 8, padding: 4 },
+  footerLogoGetmep: { width: 100, height: 40, resizeMode: 'contain' },
   center: { textAlign: 'center', marginTop: 4 },
   fab: { position: 'absolute', right: 16 },
 });
