@@ -51,8 +51,19 @@ A pasta [`mobile/`](./mobile) contém um app **Expo nativo** que:
   - **Simultâneo**: transcreve **ao vivo** enquanto grava (VAD + realtime).
 - Gera `.txt` / `.srt` exportáveis.
 
+Interface em **Material Design 3** (tema claro/escuro automático), tipografia Manrope
+e identidade própria — símbolo de pena fundida a som.
+
 Veja [`mobile/README.md`](./mobile/README.md) para instruções de build do APK
 (`eas build -p android`).
+
+### 🎨 Marca
+
+- [`brand/`](./brand) — SVGs, mockups, fonte Manrope e gerador dos assets.
+- Guia de Identidade Visual ([`.docx`](./brand/docs/FeatherTranskript-Guia-de-Identidade.docx)) — para apresentar a marca.
+- Design Language System ([`.docx`](./brand/docs/FeatherTranskript-Design-Language-System.docx)) — tokens e componentes para implementação.
+
+**Sua voz fica com você.**
 
 ## 📄 Licença
 
