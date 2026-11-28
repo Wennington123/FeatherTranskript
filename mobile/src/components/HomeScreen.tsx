@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system';
 import { MaterialIcons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
 import Constants from 'expo-constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WhisperEngine, type WhisperModelSize, type LoadedEngine } from '../WhisperEngine';
@@ -16,7 +17,8 @@ import {
 } from '../m3/components';
 
 type Mode = 'sequential' | 'realtime';
-const feather = Image.resolveAssetSource(require('../../assets/feathertlogo.png')).uri;
+const brandMarkLight = Image.resolveAssetSource(require('../../assets/mark-deep.png')).uri;
+const brandMarkDark = Image.resolveAssetSource(require('../../assets/mark-cream.png')).uri;
 const iconSource = require('../../assets/icon.png');
 const getmep = Image.resolveAssetSource(require('../../assets/getmeplogo.png')).uri;
 const pixQr = Image.resolveAssetSource(require('../../assets/pix_qrcode.png')).uri;
@@ -108,6 +110,7 @@ export function HomeScreen() {
   };
 
   const resultText = mode === 'sequential' ? rec.result : rt.partial;
+  const wordCount = resultText.trim() ? resultText.trim().split(/\s+/).length : 0;
   const busy = loading || rec.isTranscribing;
   const isCapturing = mode === 'sequential' ? rec.isRecording : rt.isActive;
 
@@ -246,7 +249,7 @@ export function HomeScreen() {
                 Transcrição
               </Text>
               <Text style={[t.type.labelSmall, { color: t.colors.onSurfaceVariant }]}>
-                {resultText.trim().split(/\s+/).length} palavras
+                {wordCount} {wordCount === 1 ? 'palavra' : 'palavras'}
               </Text>
             </View>
             <TextField
@@ -278,12 +281,28 @@ export function HomeScreen() {
             </View>
           </View>
           <Image source={{ uri: pixQr }} style={styles.pixQr} />
-          <View style={[styles.pixKey, { backgroundColor: t.colors.surfaceContainerLowest, borderColor: t.colors.outlineVariant }]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Copiar chave Pix"
+            onPress={async () => {
+              await Clipboard.setStringAsync('(74) 98821-7793');
+              snackbar.show('Chave Pix copiada.');
+            }}
+            android_ripple={{ color: t.colors.primary }}
+            style={({ pressed }) => [
+              styles.pixKey,
+              {
+                backgroundColor: t.colors.surfaceContainerLowest,
+                borderColor: t.colors.outlineVariant,
+              },
+              pressed && { opacity: 0.85 },
+            ]}
+          >
             <MaterialIcons name="content-copy" size={16} color={t.colors.onSurfaceVariant} />
             <Text selectable style={[t.type.bodyLarge, styles.pixKeyText, { color: t.colors.onSurface }]}>
               (74) 98821-7793
             </Text>
-          </View>
+          </Pressable>
           <Text style={[t.type.bodySmall, styles.pixTip, { color: t.colors.onSurfaceVariant }]}>
             Qualquer valor é bem-vindo — obrigado por ajudar!
           </Text>
@@ -292,7 +311,7 @@ export function HomeScreen() {
         {/* Rodapé institucional */}
         <Card variant="outlined">
           <View style={styles.logosRow}>
-            <Image source={{ uri: feather }} style={styles.footerLogo} />
+            <Image source={{ uri: t.dark ? brandMarkDark : brandMarkLight }} style={styles.footerLogo} />
             <MaterialIcons name="close" size={20} color={t.colors.onSurfaceVariant} />
             <View style={styles.footerGetmepWrap}>
               <Image source={{ uri: getmep }} style={styles.footerLogoGetmep} />
