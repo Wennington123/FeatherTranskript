@@ -6,22 +6,28 @@ import { darkScheme, lightScheme, type M3ColorScheme } from './colors';
  * Escala tipográfica Material 3 (type scale baseline).
  * No Android a fonte padrão do sistema já é a Roboto, então não é preciso embarcar fontes.
  */
+export const fontFamily = {
+  regular: 'Manrope-Regular',
+  medium: 'Manrope-Medium',
+  bold: 'Manrope-Bold',
+} as const;
+
 export const typeScale = {
-  displayLarge: { fontSize: 57, lineHeight: 64, fontWeight: '400', letterSpacing: -0.25 },
-  displayMedium: { fontSize: 45, lineHeight: 52, fontWeight: '400', letterSpacing: 0 },
-  displaySmall: { fontSize: 36, lineHeight: 44, fontWeight: '400', letterSpacing: 0 },
-  headlineLarge: { fontSize: 32, lineHeight: 40, fontWeight: '400', letterSpacing: 0 },
-  headlineMedium: { fontSize: 28, lineHeight: 36, fontWeight: '400', letterSpacing: 0 },
-  headlineSmall: { fontSize: 24, lineHeight: 32, fontWeight: '400', letterSpacing: 0 },
-  titleLarge: { fontSize: 22, lineHeight: 28, fontWeight: '400', letterSpacing: 0 },
-  titleMedium: { fontSize: 16, lineHeight: 24, fontWeight: '500', letterSpacing: 0.15 },
-  titleSmall: { fontSize: 14, lineHeight: 20, fontWeight: '500', letterSpacing: 0.1 },
-  bodyLarge: { fontSize: 16, lineHeight: 24, fontWeight: '400', letterSpacing: 0.5 },
-  bodyMedium: { fontSize: 14, lineHeight: 20, fontWeight: '400', letterSpacing: 0.25 },
-  bodySmall: { fontSize: 12, lineHeight: 16, fontWeight: '400', letterSpacing: 0.4 },
-  labelLarge: { fontSize: 14, lineHeight: 20, fontWeight: '500', letterSpacing: 0.1 },
-  labelMedium: { fontSize: 12, lineHeight: 16, fontWeight: '500', letterSpacing: 0.5 },
-  labelSmall: { fontSize: 11, lineHeight: 16, fontWeight: '500', letterSpacing: 0.5 },
+  displayLarge: { fontSize: 57, lineHeight: 64, letterSpacing: -0.25, fontFamily: 'Manrope-Regular' },
+  displayMedium: { fontSize: 45, lineHeight: 52, letterSpacing: 0, fontFamily: 'Manrope-Regular' },
+  displaySmall: { fontSize: 36, lineHeight: 44, letterSpacing: 0, fontFamily: 'Manrope-Regular' },
+  headlineLarge: { fontSize: 32, lineHeight: 40, letterSpacing: 0, fontFamily: 'Manrope-Regular' },
+  headlineMedium: { fontSize: 28, lineHeight: 36, letterSpacing: 0, fontFamily: 'Manrope-Regular' },
+  headlineSmall: { fontSize: 24, lineHeight: 32, letterSpacing: 0, fontFamily: 'Manrope-Regular' },
+  titleLarge: { fontSize: 22, lineHeight: 28, letterSpacing: 0, fontFamily: 'Manrope-Regular' },
+  titleMedium: { fontSize: 16, lineHeight: 24, letterSpacing: 0.15, fontFamily: 'Manrope-Medium' },
+  titleSmall: { fontSize: 14, lineHeight: 20, letterSpacing: 0.1, fontFamily: 'Manrope-Medium' },
+  bodyLarge: { fontSize: 16, lineHeight: 24, letterSpacing: 0.5, fontFamily: 'Manrope-Regular' },
+  bodyMedium: { fontSize: 14, lineHeight: 20, letterSpacing: 0.25, fontFamily: 'Manrope-Regular' },
+  bodySmall: { fontSize: 12, lineHeight: 16, letterSpacing: 0.4, fontFamily: 'Manrope-Regular' },
+  labelLarge: { fontSize: 14, lineHeight: 20, letterSpacing: 0.1, fontFamily: 'Manrope-Medium' },
+  labelMedium: { fontSize: 12, lineHeight: 16, letterSpacing: 0.5, fontFamily: 'Manrope-Medium' },
+  labelSmall: { fontSize: 11, lineHeight: 16, letterSpacing: 0.5, fontFamily: 'Manrope-Medium' },
 } satisfies Record<string, TextStyle>;
 
 export type M3TypeScale = typeof typeScale;

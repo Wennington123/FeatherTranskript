@@ -17,7 +17,8 @@ import {
 
 type Mode = 'sequential' | 'realtime';
 const feather = Image.resolveAssetSource(require('../../assets/feathertlogo.png')).uri;
-const appIcon = Image.resolveAssetSource(require('../../assets/feather-mark.png')).uri;
+const markLight = Image.resolveAssetSource(require('../../assets/mark-deep.png')).uri;
+const markDark = Image.resolveAssetSource(require('../../assets/mark-cream.png')).uri;
 const getmep = Image.resolveAssetSource(require('../../assets/getmeplogo.png')).uri;
 const pixQr = Image.resolveAssetSource(require('../../assets/pix_qrcode.png')).uri;
 
@@ -138,7 +139,7 @@ export function HomeScreen() {
           <View style={[styles.appBarAvatar, { backgroundColor: t.colors.primaryContainer }]}>
             <Image
               accessibilityIgnoresInvertColors
-              source={{ uri: appIcon }}
+              source={{ uri: t.dark ? markDark : markLight }}
               style={styles.appBarLogo}
             />
           </View>
