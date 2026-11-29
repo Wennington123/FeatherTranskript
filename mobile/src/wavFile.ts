@@ -24,6 +24,37 @@ export function bytesToBase64(bytes: Uint8Array): string {
   return out;
 }
 
+/** Decodifica base64 em bytes (o Hermes não garante atob). */
+export function base64ToBytes(b64: string): Uint8Array {
+  const clean = b64.replace(/[^A-Za-z0-9+/]/g, '');
+  const out = new Uint8Array(Math.floor((clean.length * 3) / 4));
+  let o = 0;
+  for (let i = 0; i < clean.length; i += 4) {
+    const c0 = B64.indexOf(clean[i]);
+    const c1 = B64.indexOf(clean[i + 1]);
+    const c2 = B64.indexOf(clean[i + 2]);
+    const c3 = B64.indexOf(clean[i + 3]);
+    if (c1 < 0) break;
+    const n = (c0 << 18) | (c1 << 12) | ((c2 < 0 ? 0 : c2) << 6) | (c3 < 0 ? 0 : c3);
+    out[o++] = (n >> 16) & 0xff;
+    if (c2 >= 0) out[o++] = (n >> 8) & 0xff;
+    if (c3 >= 0) out[o++] = n & 0xff;
+  }
+  return out.subarray(0, o);
+}
+
+/** Pico absoluto (0–32767) de um bloco PCM 16-bit little-endian em base64. */
+export function chunkPeak(b64: string): number {
+  const bytes = base64ToBytes(b64);
+  let peak = 0;
+  for (let i = 0; i + 1 < bytes.length; i += 2) {
+    const sample = (bytes[i] | (bytes[i + 1] << 8)) << 16 >> 16;
+    const abs = Math.abs(sample);
+    if (abs > peak) peak = abs;
+  }
+  return peak;
+}
+
 /** Tamanho em bytes de um bloco base64 (ignora padding). */
 export function base64ByteLength(b64: string): number {
   const pad = b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0;

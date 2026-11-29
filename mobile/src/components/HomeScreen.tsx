@@ -167,6 +167,10 @@ export function HomeScreen() {
       snackbar.show('Gravação muito curta — fale por alguns segundos.');
       return;
     }
+    if (result.peak < 500) {
+      snackbar.show('Nenhuma fala detectada. Verifique se o microfone está livre.');
+      return;
+    }
     if (!eng) {
       snackbar.show('O modelo ainda não está pronto.');
       return;

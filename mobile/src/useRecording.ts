@@ -2,11 +2,11 @@ import { useCallback, useRef, useState } from 'react';
 import { Audio } from 'expo-av';
 import RNFS from 'react-native-fs';
 import LiveAudioStream from '@fugood/react-native-audio-pcm-stream';
-import { appendPcm, base64ByteLength, createWav, finishWav, WAV_SAMPLE_RATE } from './wavFile';
+import { appendPcm, base64ByteLength, chunkPeak, createWav, finishWav, WAV_SAMPLE_RATE } from './wavFile';
 
 export type LangOption = 'pt' | 'en' | 'auto';
 
-export type RecordingResult = { path: string; durationMs: number };
+export type RecordingResult = { path: string; durationMs: number; peak: number };
 
 const STOP_TIMEOUT_MS = 4000;
 
@@ -15,6 +15,7 @@ export function useRecording() {
   const [isRecording, setIsRecording] = useState(false);
   const pathRef = useRef<string | null>(null);
   const bytesRef = useRef(0);
+  const peakRef = useRef(0);
   const startedAtRef = useRef(0);
   const writeQueue = useRef<Promise<void>>(Promise.resolve());
   const subscription = useRef<{ remove(): void } | null>(null);
@@ -26,6 +27,7 @@ export function useRecording() {
       const path = `${RNFS.DocumentDirectoryPath}/recording_${Date.now()}.wav`;
       pathRef.current = path;
       bytesRef.current = 0;
+      peakRef.current = 0;
       writeQueue.current = Promise.resolve();
       await createWav(path);
 
@@ -40,6 +42,8 @@ export function useRecording() {
       subscription.current = LiveAudioStream.on('data', (chunk) => {
         if (!chunk) return;
         bytesRef.current += base64ByteLength(chunk);
+        const peak = chunkPeak(chunk);
+        if (peak > peakRef.current) peakRef.current = peak;
         writeQueue.current = writeQueue.current
           .then(() => appendPcm(path, chunk))
           .catch((e) => console.error('Erro ao gravar áudio:', e));
@@ -85,7 +89,8 @@ export function useRecording() {
     await finishWav(path, dataBytes);
     const durationMs = (dataBytes / (WAV_SAMPLE_RATE * 2)) * 1000;
     console.log(`[rec] pronto: ${(dataBytes / 1024).toFixed(0)} KB, ${(durationMs / 1000).toFixed(1)}s`);
-    return { path, durationMs };
+    console.log(`[rec] pico: ${peakRef.current}`);
+    return { path, durationMs, peak: peakRef.current };
   }, []);
 
   return { isRecording, start, stop };
