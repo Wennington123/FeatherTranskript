@@ -144,6 +144,8 @@ jobs:
 
             - Android 7.0+ (minSdk 24)
             - APK assinado, pronto para instalação direta
+            - Modos: Gravar, Ao vivo e Importar áudio
+            - Saída em texto corrido ou com marcação de tempo (.txt / .srt)
             - Transcrição 100% on-device
           files: dist/*.apk
           generate_release_notes: true

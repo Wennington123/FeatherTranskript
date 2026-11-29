@@ -28,8 +28,9 @@ sai do seu computador ou celular. Disponível em duas frentes:
 - 🎙️ **Transcrição Automática** com IA de ponta (faster-whisper, CPU).
 - 🇧🇷 **Otimização para o Português** (PT-BR), com reconhecimento de termos em inglês.
 - 📁 **Multiformato**: `MP3`, `OGG`, `AAC`, `WAV`, `FLAC`, `M4A`.
-- 📝 **Texto corrido** ou **com timestamps** (`.srt`).
-- 💾 **Exportação** em `.txt` / `.srt`.
+- 🎙️ **Gravação**, **transcrição ao vivo** e **importação** de áudio já existente.
+- 📝 **Texto corrido** ou **com marcação de tempo**.
+- 💾 **Exportação** em `.txt` / `.srt` (com os tempos reais dos trechos).
 - 🔒 **Privacidade**: versões desktop e mobile rodam 100% no dispositivo, sem nuvem.
 
 ## 🖥️ Versão Desktop (Windows / Linux)
