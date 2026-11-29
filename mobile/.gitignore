@@ -1,8 +1,8 @@
 node_modules/
 .expo/
 dist/
-android/
-ios/
+/android/
+/ios/
 npm-debug.*
 *.jks
 *.p8
@@ -11,3 +11,7 @@ npm-debug.*
 *.mobileprovision
 *.orig.*
 web-build/
+modules/*/android/build/
+modules/*/android/.gradle/
+modules/*/android/local.properties
+modules/*/ios/build/
