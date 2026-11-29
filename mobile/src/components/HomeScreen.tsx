@@ -29,6 +29,8 @@ const brandMarkLight = Image.resolveAssetSource(require('../../assets/mark-deep.
 const brandMarkDark = Image.resolveAssetSource(require('../../assets/mark-cream.png')).uri;
 const getmep = Image.resolveAssetSource(require('../../assets/getmeplogo.png')).uri;
 const pixQr = Image.resolveAssetSource(require('../../assets/pix_qrcode.png')).uri;
+// Chave Pix aleatória (BR Code válido) — nunca exibir o telefone do autor.
+const PIX_CODE = '00020126580014br.gov.bcb.pix01368eb4ec02-4a67-42b1-b3dc-6243efcd426a5204000053039865802BR5907YooFree6006RECIFE62070503***63042CC1';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 
@@ -495,10 +497,10 @@ export function HomeScreen() {
           <Image source={{ uri: pixQr }} style={styles.pixQr} />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Copiar chave Pix"
+            accessibilityLabel="Copiar código Pix"
             onPress={async () => {
-              await Clipboard.setStringAsync('(74) 98821-7793');
-              snackbar.show('Chave Pix copiada.');
+              await Clipboard.setStringAsync(PIX_CODE);
+              snackbar.show('Código Pix copiado.');
             }}
             android_ripple={{ color: t.colors.primary }}
             style={({ pressed }) => [
@@ -508,12 +510,12 @@ export function HomeScreen() {
             ]}
           >
             <MaterialIcons name="content-copy" size={16} color={t.colors.onSurfaceVariant} />
-            <Text selectable style={[t.type.bodyLarge, styles.pixKeyText, { color: t.colors.onSurface }]}>
-              (74) 98821-7793
+            <Text style={[t.type.labelLarge, styles.pixKeyText, { color: t.colors.onSurface }]}>
+              Copiar chave Pix
             </Text>
           </Pressable>
           <Text style={[t.type.bodySmall, styles.pixTip, { color: t.colors.onSurfaceVariant }]}>
-            Qualquer valor é bem-vindo — obrigado por ajudar!
+            Chave aleatória · use o QR ou o copia e cola
           </Text>
         </Card>
 
@@ -582,7 +584,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     borderWidth: 1, borderRadius: 999, paddingVertical: 10, paddingHorizontal: 16, marginTop: 16,
   },
-  pixKeyText: { fontFamily: 'monospace' },
+  pixKeyText: {},
   pixTip: { textAlign: 'center', marginTop: 12 },
   logosRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 },
   footerLogo: { width: 48, height: 48, resizeMode: 'contain' },

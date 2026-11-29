@@ -1,0 +1,7 @@
+{
+  "name": "audio-converter",
+  "version": "0.1.0",
+  "description": "Decodifica áudio (m4a, mp3, ogg, flac, wav) para WAV PCM 16 kHz mono no Android",
+  "main": "index.ts",
+  "private": true
+}
