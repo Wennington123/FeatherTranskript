@@ -2,34 +2,26 @@ import { useCallback, useRef, useState } from 'react';
 import { Audio } from 'expo-av';
 import RNFS from 'react-native-fs';
 import LiveAudioStream from '@fugood/react-native-audio-pcm-stream';
-import type { WhisperContext } from 'whisper.rn';
-import type { WhisperModelSize } from './WhisperEngine';
 import { appendPcm, base64ByteLength, createWav, finishWav, WAV_SAMPLE_RATE } from './wavFile';
 
 export type LangOption = 'pt' | 'en' | 'auto';
 
-const MIN_SECONDS = 0.4;
+export type RecordingResult = { path: string; durationMs: number };
 
-/**
- * Grava PCM cru (16 kHz, mono) e escreve um WAV de verdade — o whisper.cpp
- * não decodifica m4a/AAC do expo-av.
- */
+const STOP_TIMEOUT_MS = 4000;
+
+/** Captura PCM cru (16 kHz mono) e grava um WAV válido para o whisper.cpp. */
 export function useRecording() {
   const [isRecording, setIsRecording] = useState(false);
-  const [isTranscribing, setIsTranscribing] = useState(false);
-  const [result, setResult] = useState('');
-
   const pathRef = useRef<string | null>(null);
   const bytesRef = useRef(0);
+  const startedAtRef = useRef(0);
   const writeQueue = useRef<Promise<void>>(Promise.resolve());
   const subscription = useRef<{ remove(): void } | null>(null);
 
   const start = useCallback(async () => {
     try {
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: true,
-        playsInSilentModeIOS: true,
-      });
+      await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
 
       const path = `${RNFS.DocumentDirectoryPath}/recording_${Date.now()}.wav`;
       pathRef.current = path;
@@ -54,56 +46,47 @@ export function useRecording() {
       });
 
       LiveAudioStream.start();
+      startedAtRef.current = Date.now();
       setIsRecording(true);
-      setResult('');
+      console.log('[rec] iniciada');
     } catch (e) {
       console.error('Erro ao iniciar gravação:', e);
       setIsRecording(false);
+      throw e;
     }
   }, []);
 
-  const stopAndTranscribe = useCallback(
-    async (whisper: WhisperContext | null, model: WhisperModelSize, lang: LangOption) => {
-      const path = pathRef.current;
-      if (!path) return;
-      setIsRecording(false);
-      setIsTranscribing(true);
+  const stop = useCallback(async (): Promise<RecordingResult | null> => {
+    const path = pathRef.current;
+    if (!path) return null;
+    console.log('[rec] parando…');
+    setIsRecording(false);
 
-      try {
-        await LiveAudioStream.stop();
-        subscription.current?.remove();
-        subscription.current = null;
-        await writeQueue.current;
+    try {
+      await Promise.race([
+        LiveAudioStream.stop(),
+        new Promise((resolve) => setTimeout(resolve, STOP_TIMEOUT_MS)),
+      ]);
+    } catch (e) {
+      console.warn('[rec] stop falhou, seguindo com o áudio já gravado:', e);
+    }
 
-        const dataBytes = bytesRef.current;
-        await finishWav(path, dataBytes);
-        pathRef.current = null;
+    subscription.current?.remove();
+    subscription.current = null;
+    await writeQueue.current;
 
-        if (!whisper) {
-          setResult('Modelo não carregado. Aguarde o carregamento e tente novamente.');
-          return;
-        }
-        if (dataBytes < WAV_SAMPLE_RATE * 2 * MIN_SECONDS) {
-          setResult('Gravação muito curta — segure alguns segundos antes de parar.');
-          return;
-        }
+    const dataBytes = bytesRef.current;
+    pathRef.current = null;
+    if (dataBytes === 0) {
+      console.warn('[rec] nenhum bloco de áudio recebido');
+      return null;
+    }
 
-        await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true });
+    await finishWav(path, dataBytes);
+    const durationMs = (dataBytes / (WAV_SAMPLE_RATE * 2)) * 1000;
+    console.log(`[rec] pronto: ${(dataBytes / 1024).toFixed(0)} KB, ${(durationMs / 1000).toFixed(1)}s`);
+    return { path, durationMs };
+  }, []);
 
-        const { promise } = whisper.transcribe(path, {
-          language: lang === 'auto' ? undefined : lang,
-        });
-        const { result: text } = await promise;
-        setResult(text?.trim() ?? '');
-      } catch (e) {
-        console.error('Erro na transcrição:', e);
-        setResult('Erro ao transcrever o áudio.');
-      } finally {
-        setIsTranscribing(false);
-      }
-    },
-    [],
-  );
-
-  return { isRecording, isTranscribing, result, start, stopAndTranscribe, setResult };
+  return { isRecording, start, stop };
 }

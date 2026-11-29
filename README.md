@@ -46,10 +46,11 @@ Detalhes, build manual e desenvolvimento: [`desktop/README.md`](./desktop/README
 A pasta [`mobile/`](./mobile) contém um app **Expo nativo** que:
 
 - Grava áudio pelo microfone e transcreve **localmente** (modelo `whisper.cpp`).
-- Oferece **2 modos**:
-  - **Não-simultâneo**: grava o áudio → para → transcreve o arquivo.
-  - **Simultâneo**: transcreve **ao vivo** enquanto grava (VAD + realtime).
-- Gera `.txt` / `.srt` exportáveis.
+- Oferece **3 modos**:
+  - **Gravar**: grava → para → transcreve o arquivo (mais preciso).
+  - **Ao vivo**: transcreve enquanto grava (VAD + realtime).
+  - **Importar**: escolhe um áudio do celular (m4a, mp3, ogg, flac, wav) e transcreve.
+- Saída em **texto corrido** ou **com marcação de tempo**, com exportação `.txt` / `.srt`.
 
 Interface em **Material Design 3** (tema claro/escuro automático), tipografia Manrope
 e identidade própria — símbolo de pena fundida a som.

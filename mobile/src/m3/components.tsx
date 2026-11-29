@@ -217,7 +217,7 @@ export function Card({
 export function SegmentedButtons<T extends string>({
   options, value, onChange, style,
 }: {
-  options: { value: T; label: string; icon?: IconName }[];
+  options: { value: T; label: string; icon?: IconName; disabled?: boolean }[];
   value: T;
   onChange: (v: T) => void;
   style?: StyleProp<ViewStyle>;
@@ -238,6 +238,7 @@ export function SegmentedButtons<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             accessibilityLabel={opt.label}
+            disabled={opt.disabled}
             onPress={() => onChange(opt.value)}
             android_ripple={{ color: withAlpha(fg, 0.12) }}
             style={({ pressed }) => [
@@ -246,6 +247,7 @@ export function SegmentedButtons<T extends string>({
               i === options.length - 1 && { borderTopRightRadius: t.shape.full, borderBottomRightRadius: t.shape.full },
               i > 0 && { borderLeftWidth: 1, borderLeftColor: c.outline },
               selected && { backgroundColor: c.secondaryContainer },
+              opt.disabled && styles.disabled,
               Platform.OS === 'ios' && pressed && { opacity: 0.85 },
             ]}
           >

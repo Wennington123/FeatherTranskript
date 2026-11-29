@@ -20,11 +20,11 @@ const VAD_URL =
 
 const MODELS_DIR = `${FileSystem.documentDirectory}models/`;
 
-function modelFileName(size: WhisperModelSize): string {
+export function modelFileName(size: WhisperModelSize): string {
   return `ggml-${size}.bin`;
 }
 
-function vadFileName(): string {
+export function vadFileName(): string {
   return 'ggml-silero-v6.2.0.bin';
 }
 
@@ -33,6 +33,11 @@ async function ensureDir(dir: string) {
   if (!info.exists) {
     await FileSystem.makeDirectoryAsync(dir, { intermediates: true });
   }
+}
+
+async function fileSize(path: string): Promise<number> {
+  const info = await FileSystem.getInfoAsync(path);
+  return info.exists && !info.isDirectory ? info.size ?? 0 : 0;
 }
 
 async function downloadFile(url: string, dest: string, onProgress?: (p: number) => void) {
@@ -52,8 +57,7 @@ async function downloadFile(url: string, dest: string, onProgress?: (p: number) 
     throw new Error('Falha no download do modelo.');
   }
   // O servidor pode responder 200 com uma página de erro pequena — nunca aceitar isso como modelo.
-  const info = await FileSystem.getInfoAsync(dest);
-  const size = info.exists && !info.isDirectory ? info.size ?? 0 : 0;
+  const size = await fileSize(dest);
   if (size < 100 * 1024) {
     await FileSystem.deleteAsync(dest, { idempotent: true });
     throw new Error('Arquivo do modelo inválido (download incompleto).');
@@ -63,31 +67,44 @@ async function downloadFile(url: string, dest: string, onProgress?: (p: number) 
 
 async function getModelPath(size: WhisperModelSize, onProgress?: (p: number) => void) {
   const local = `${MODELS_DIR}${modelFileName(size)}`;
-  const info = await FileSystem.getInfoAsync(local);
-  if (info.exists) return local;
+  if ((await fileSize(local)) > 1024 * 1024) return local;
+  await FileSystem.deleteAsync(local, { idempotent: true });
   return downloadFile(MODEL_URLS[size], local, onProgress);
 }
 
 async function getVadPath(onProgress?: (p: number) => void) {
   const local = `${MODELS_DIR}${vadFileName()}`;
-  const info = await FileSystem.getInfoAsync(local);
-  if (info.exists && !info.isDirectory && (info.size ?? 0) > 100 * 1024) return local;
-  if (info.exists) await FileSystem.deleteAsync(local, { idempotent: true });
+  if ((await fileSize(local)) > 100 * 1024) return local;
+  await FileSystem.deleteAsync(local, { idempotent: true });
   return downloadFile(VAD_URL, local, onProgress);
 }
 
 export interface LoadedEngine {
   whisper: WhisperContext;
   vad: WhisperVadContext;
+  size: WhisperModelSize;
 }
 
 export const WhisperEngine = {
   libVersion,
 
+  /** True quando modelo + VAD já estão no aparelho (nenhum download necessário). */
+  async isCached(size: WhisperModelSize): Promise<boolean> {
+    const model = await fileSize(`${MODELS_DIR}${modelFileName(size)}`);
+    const vad = await fileSize(`${MODELS_DIR}${vadFileName()}`);
+    return model > 1024 * 1024 && vad > 100 * 1024;
+  },
+
+  /**
+   * Carrega o modelo. Com `cacheOnly`, não baixa nada: retorna null se não estiver em cache.
+   */
   async load(
     size: WhisperModelSize,
     onProgress?: (stage: string, p: number) => void,
-  ): Promise<LoadedEngine> {
+    options: { cacheOnly?: boolean } = {},
+  ): Promise<LoadedEngine | null> {
+    if (options.cacheOnly && !(await WhisperEngine.isCached(size))) return null;
+
     onProgress?.('Baixando modelo de IA…', 0);
     const whisperPath = await getModelPath(size, (p) => onProgress?.('Baixando modelo de IA…', p * 0.7));
     onProgress?.('Baixando VAD…', 0.72);
@@ -101,6 +118,6 @@ export const WhisperEngine = {
       nThreads: 4,
     });
     onProgress?.('Pronto!', 1);
-    return { whisper, vad };
+    return { whisper, vad, size };
   },
 };
