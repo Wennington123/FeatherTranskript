@@ -17,7 +17,10 @@ export function transcribeWav(
   let latest: Segment[] = [];
   const { promise, stop } = whisper.transcribe(path, {
     language,
-    maxThreads: 6,
+    // Temperatura 0 evita variação entre execuções; 4 threads é o melhor equilíbrio
+    // nos big.LITTLE (mais threads que isso piora em aparelhos como o A32).
+    temperature: 0,
+    maxThreads: 4,
     onProgress: (p) => handlers.onProgress?.(Math.max(0, Math.min(100, p))),
     onNewSegments: (res) => {
       // whisper.cpp devolve os tempos em centésimos de segundo (10 ms) — convertemos para ms.
