@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system';
 import * as DocumentPicker from 'expo-document-picker';
@@ -33,6 +33,7 @@ const pixQr = Image.resolveAssetSource(require('../../assets/pix_qrcode.png')).u
 const PIX_CODE = '00020126580014br.gov.bcb.pix01368eb4ec02-4a67-42b1-b3dc-6243efcd426a5204000053039865802BR5907YooFree6006RECIFE62070503***63042CC1';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
+const KOFI_URL = 'https://ko-fi.com/wenningtondaquino';
 
 const MODELS: { size: WhisperModelSize; hint: string }[] = [
   { size: 'tiny', hint: '~75 MB' },
@@ -521,6 +522,14 @@ export function HomeScreen() {
           <Text style={[t.type.bodySmall, styles.pixTip, { color: t.colors.onSurfaceVariant }]}>
             Chave aleatória · use o QR ou o copia e cola
           </Text>
+          <Button
+            label="Apoiar no Ko-fi"
+            icon="local-cafe"
+            variant="tonal"
+            onPress={() => Linking.openURL(KOFI_URL)}
+            fullWidth
+            style={styles.cardAction}
+          />
         </Card>
 
         <Card variant="outlined">

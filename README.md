@@ -59,6 +59,15 @@ e identidade própria — símbolo de pena fundida a som.
 Veja [`mobile/README.md`](./mobile/README.md) para instruções de build do APK
 (`eas build -p android`).
 
+### 📲 No Android
+
+- **Gravar** — grava e transcreve o arquivo (mais preciso).
+- **Ao vivo** — texto aparecendo enquanto você fala (VAD em tempo real).
+- **Importar** — escolhe m4a, mp3, ogg, flac ou wav do celular; o áudio é convertido
+  no próprio aparelho (MediaCodec → WAV 16 kHz mono) antes da transcrição.
+- Resultado em **texto corrido** ou **com tempos**, exportável em `.txt` / `.srt`.
+- Interface em Material 3, tema claro/escuro automático, tipografia Manrope.
+
 ### 🎨 Marca
 
 - [`brand/`](./brand) — SVGs, mockups, fonte Manrope e gerador dos assets.
@@ -78,7 +87,8 @@ junto com a política de privacidade e os termos de uso.
 O FeatherTranskript é gratuito e de código aberto:
 
 - ☕ **Ko-fi**: https://ko-fi.com/wenningtondaquino
-- 💙 **Pix**: QR Code e copia-e-cola na [seção de apoio do site](https://wennington123.github.io/FeatherTranskript/#apoiar)
+- 💙 **Pix** (chave aleatória): QR Code e copia-e-cola no app e na
+  [seção de apoio do site](https://wennington123.github.io/FeatherTranskript/#apoiar)
 
 ## 🔗 Identidade
 
