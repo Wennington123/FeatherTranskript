@@ -1,0 +1,20 @@
+O FeatherTranskript transforma áudio em texto totalmente no seu aparelho, usando o OpenAI Whisper (whisper.cpp). Sem conta, sem nuvem, sem anúncios e sem rastreamento: suas gravações e transcrições nunca saem do celular.
+
+RECURSOS
+• Gravar: grava o áudio e transcreve o arquivo completo (mais preciso).
+• Ao vivo: o texto aparece enquanto você fala (VAD em tempo real).
+• Importar: escolha um áudio existente (MP3, M4A, OGG, FLAC, WAV…) e transcreva. O áudio é convertido no aparelho para WAV mono 16 kHz.
+• Escolha o modelo de IA (tiny, base, small, medium ou large-v3) conforme a velocidade e a precisão desejadas.
+• Idioma: português (Brasil), inglês ou detecção automática.
+• Texto corrido ou com marcação de tempo; exporte em .txt ou .srt com os tempos reais.
+• Interface Material 3, tema claro/escuro automático, em inglês e português do Brasil.
+
+PRIVACIDADE E REDE
+O app funciona offline depois que o modelo de IA é baixado. No primeiro uso, ao tocar em "Carregar modelo de IA", ele baixa o modelo e o detector de voz (VAD) dos repositórios públicos do whisper.cpp no Hugging Face (huggingface.co). Nada mais é enviado: o áudio nunca é enviado e não há telemetria nem anúncios. Os modelos têm de cerca de 75 MB a 3 GB e ficam em cache no aparelho.
+
+PERMISSÕES
+• Microfone: somente ao iniciar uma gravação ou transcrição ao vivo.
+• Internet: somente para baixar o modelo de IA escolhido no primeiro uso.
+
+LICENÇA E CRÉDITOS
+Software livre sob a Licença MIT, desenvolvido com o GETMEP (Grupo de Estudos Teórico-Metodológicos em Educação e Pesquisa), Universidade de Pernambuco (UPE), Brasil. Feito com Whisper / whisper.cpp (MIT), React Native e Expo. Código-fonte: https://github.com/Wennington123/FeatherTranskript

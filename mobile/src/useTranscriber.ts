@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { WhisperContext } from 'whisper.rn';
 import { transcribeWav, type Segment } from './transcribe';
 import type { LangOption } from './useRecording';
+import { t } from './i18n';
 
 export function useTranscriber() {
   const [isTranscribing, setIsTranscribing] = useState(false);
@@ -46,7 +47,7 @@ export function useTranscriber() {
         return parsed;
       } catch (e) {
         console.error('[whisper] falhou:', e);
-        setError('Não foi possível transcrever este áudio.');
+        setError(t('transcriber.error'));
         return [];
       } finally {
         setIsTranscribing(false);

@@ -5,137 +5,303 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FeatherTranskript — sua voz fica com você</title>
   <meta name="description" content="Transcrição de áudio com Whisper que roda 100% no seu aparelho. Windows, Linux e Android. Nenhum áudio sai do seu dispositivo.">
+  <meta name="theme-color" content="#3b6939">
+  <meta property="og:title" content="FeatherTranskript — sua voz fica com você">
+  <meta property="og:description" content="Transcrição de áudio com IA, 100% no seu aparelho. Windows, Linux e Android.">
+  <meta property="og:type" content="website">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
 </head>
 <body>
   <nav>
-    <a class="brand" href="index.html"><img src="mark-deep.png" alt="" width="28" height="28"> Feather<span class="brand-tail">Transkript</span></a>
-    <a class="link" href="licenca.html">Licença</a>
-    <a class="link" href="privacidade.html">Privacidade</a>
-    <a class="link" href="termos.html">Termos de uso</a>
-    <a class="link" href="https://github.com/Wennington123/FeatherTranskript">GitHub</a>
+    <a class="brand" href="index.html">
+      <img src="mark-deep.png" alt="" width="34" height="34">
+      Feather<span class="brand-tail">Transkript</span>
+    </a>
+    <a class="link" href="#recursos">Recursos</a>
+    <a class="link" href="#como-funciona">Como funciona</a>
+    <a class="link" href="#baixar">Baixar</a>
+    <a class="link" href="#apoiar">Apoiar</a>
+    <a class="link nav-cta" href="https://github.com/Wennington123/FeatherTranskript" target="_blank" rel="noopener">GitHub</a>
   </nav>
 
   <main>
-    <section class="hero">
-      <img class="hero-logo" src="lockup-horizontal.png" alt="FeatherTranskript — sua voz fica com você.">
-      <p class="tagline">Transcrição de áudio com Whisper — <strong>100% no seu aparelho, nenhum áudio sai dele</strong>.</p>
-    </section>
-
-    <div class="downloads">
-      <a class="btn green" id="dl-windows" href="https://github.com/Wennington123/FeatherTranskript/releases">🪟 Windows (.exe)</a>
-      <a class="btn blue" id="dl-linux" href="https://github.com/Wennington123/FeatherTranskript/releases">🐧 Linux (.tar.gz)</a>
-      <a class="btn teal" id="dl-android" href="https://github.com/Wennington123/FeatherTranskript/releases">🤖 Android (.apk)</a>
-    </div>
-    <p class="download-note" id="dl-note">Carregando links da versão mais recente… Se não aparecer, use a <a href="https://github.com/Wennington123/FeatherTranskript/releases">página de releases</a>.</p>
-
-    <section class="card">
-      <h2>✨ Por que FeatherTranskript?</h2>
-      <div class="grid">
-        <div>
-          <ul>
-            <li>🎙️ Gravação, transcrição ao vivo e importação de áudio</li>
-            <li>🇧🇷 Otimizado para português (PT-BR)</li>
-            <li>📁 MP3, OGG, AAC, WAV, FLAC e M4A</li>
+    <section class="hero-wrap">
+      <div class="container hero-grid">
+        <div class="hero">
+          <span class="pill">🪶 100% no aparelho · código aberto (MIT)</span>
+          <h1>Sua voz fica <span class="accent">com você.</span></h1>
+          <p class="lead">
+            FeatherTranskript transforma áudio em texto com OpenAI Whisper e
+            <strong>roda inteiro no seu computador ou celular</strong>. Sem conta,
+            sem nuvem, sem anúncios — nenhum áudio sai do seu aparelho.
+          </p>
+          <div class="hero-actions">
+            <a class="btn primary" data-dl="android" href="https://github.com/Wennington123/FeatherTranskript/releases">🤖 Android (.apk)</a>
+            <a class="btn secondary" data-dl="windows" href="https://github.com/Wennington123/FeatherTranskript/releases">🪟 Windows (.exe)</a>
+            <a class="btn secondary" data-dl="linux" href="https://github.com/Wennington123/FeatherTranskript/releases">🐧 Linux (.tar.gz)</a>
+          </div>
+          <p class="download-note" id="dl-note">Buscando os links das versões mais recentes…</p>
+          <ul class="hero-points">
+            <li>🔒 Offline de verdade</li>
+            <li>🇬🇧 Inglês base + 🇧🇷 PT-BR</li>
+            <li>📝 Exporta .txt e .srt</li>
+            <li>⚡ Windows · Linux · Android</li>
           </ul>
         </div>
-        <div>
-          <ul>
-            <li>📝 Texto corrido ou com marcação de tempo</li>
-            <li>💾 Exportação em .txt e .srt (legendas reais)</li>
-            <li>🔒 Privacidade total: roda no seu aparelho, sem nuvem</li>
+
+        <div class="phone-stage">
+          <figure class="phone">
+            <img src="screenshots/home-pt.png" alt="Tela inicial do FeatherTranskript em português" width="1080" height="2400">
+          </figure>
+          <div class="phone-caption">🪶 Transcrição local com Whisper</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="recursos">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Recursos</span>
+          <h2>Transcrição de verdade, sem sair do aparelho</h2>
+          <p>Tudo o que você precisa para gravar, importar e transformar áudio em texto — com privacidade por padrão.</p>
+        </div>
+        <div class="grid grid-3">
+          <article class="feature">
+            <div class="ico">🎙️</div>
+            <h3>Gravar e transcrever</h3>
+            <p>Grave pelo microfone e transcreva o arquivo completo — o modo mais preciso para entrevistas e aulas.</p>
+          </article>
+          <article class="feature">
+            <div class="ico">⚡</div>
+            <h3>Ao vivo</h3>
+            <p>Veja o texto aparecer enquanto você fala, com detecção de voz (VAD) em tempo real.</p>
+          </article>
+          <article class="feature">
+            <div class="ico">📁</div>
+            <h3>Importe qualquer áudio</h3>
+            <p>MP3, M4A, OGG, FLAC, WAV e AAC são convertidos no próprio aparelho e transcritos localmente.</p>
+          </article>
+          <article class="feature">
+            <div class="ico">🧠</div>
+            <h3>Modelos do tiny ao large-v3</h3>
+            <p>Escolha o equilíbrio entre velocidade e precisão. O modelo certo fica em cache depois do primeiro download.</p>
+          </article>
+          <article class="feature">
+            <div class="ico">🌎</div>
+            <h3>Português, inglês e automático</h3>
+            <p>Reconhecimento otimizado para PT-BR, inglês ou detecção automática de idioma.</p>
+          </article>
+          <article class="feature">
+            <div class="ico">💾</div>
+            <h3>Texto ou com tempos</h3>
+            <p>Leia em texto corrido ou marcação de tempo e exporte em <code>.txt</code> ou <code>.srt</code> com tempos reais.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="como-funciona">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Como funciona</span>
+          <h2>Do áudio ao texto em três passos</h2>
+          <p>O primeiro uso baixa o modelo de IA uma única vez (de ~75 MB a ~3 GB). Depois disso, funciona offline.</p>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <h3>Grave ou importe</h3>
+            <p>Use o microfone para gravar, o modo ao vivo ou escolha um arquivo de áudio que já está no aparelho.</p>
+          </article>
+          <article class="step">
+            <h3>Escolha o modelo e o idioma</h3>
+            <p>Selecione o tamanho do Whisper e o idioma. O download é feito só na primeira vez e fica em cache.</p>
+          </article>
+          <article class="step">
+            <h3>Transcreva localmente</h3>
+            <p>A transcrição roda na CPU do seu aparelho. Edite o texto, copie ou exporte em <code>.txt</code> e <code>.srt</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="baixar">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Downloads</span>
+          <h2>Baixe para a sua plataforma</h2>
+          <p>Os botões apontam automaticamente para os arquivos da versão mais recente publicada no GitHub Releases.</p>
+        </div>
+        <div class="grid grid-2">
+          <article class="platform">
+            <h3>🪟 Windows 10+</h3>
+            <p>Arquivo único <code>.exe</code>: baixe, dê dois cliques e use. Não precisa instalar Python nem dependências.</p>
+            <a class="btn green" data-dl="windows" href="https://github.com/Wennington123/FeatherTranskript/releases">Baixar FeatherTranskript para Windows</a>
+            <span class="meta">Interface Tkinter + faster-whisper (CPU) · 100% local</span>
+          </article>
+          <article class="platform">
+            <h3>🐧 Linux (glibc ≥ 2.35)</h3>
+            <p>Baixe o <code>.tar.gz</code>, extraia e execute <code>./FeatherTranskript/FeatherTranskript</code>.</p>
+            <a class="btn teal" data-dl="linux" href="https://github.com/Wennington123/FeatherTranskript/releases">Baixar FeatherTranskript para Linux</a>
+            <span class="meta">Pacote portátil · faster-whisper (CPU) · 100% local</span>
+          </article>
+          <article class="platform">
+            <h3>🤖 Android 7.0+</h3>
+            <p>App nativo em <strong>Material 3</strong>, tema claro/escuro automático e interface em inglês e português do Brasil conforme o idioma do aparelho.</p>
+            <a class="btn primary" data-dl="android" href="https://github.com/Wennington123/FeatherTranskript/releases">Baixar APK para Android</a>
+            <span class="meta">Expo + React Native + whisper.cpp · arm64-v8a e armeabi-v7a · 100% on-device</span>
+          </article>
+          <article class="platform">
+            <h3>🛠️ Código-fonte</h3>
+            <p>Todo o projeto é aberto sob a Licença MIT: desktop, mobile, identidade visual e site. Contribuições e issues são bem-vindas.</p>
+            <a class="btn ghost" href="https://github.com/Wennington123/FeatherTranskript" target="_blank" rel="noopener">Ver repositório no GitHub</a>
+            <span class="meta">Licença MIT · releases disponíveis em GitHub Releases</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="capturas">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Capturas</span>
+          <h2>O app em dois idiomas</h2>
+          <p>A interface segue o idioma do aparelho: inglês como base e português do Brasil nas configurações em português.</p>
+        </div>
+        <div class="gallery">
+          <figure class="shot">
+            <img src="screenshots/home-pt.png" alt="FeatherTranskript em português do Brasil" loading="lazy" width="1080" height="2400">
+            <figcaption>Português (Brasil)</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/home-en.png" alt="FeatherTranskript em inglês" loading="lazy" width="1080" height="2400">
+            <figcaption>English (base/fallback para os demais idiomas)</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="privacidade">
+      <div class="container">
+        <div class="privacy-band">
+          <div>
+            <span class="eyebrow" style="color:#b7e7b0">Privacidade</span>
+            <h2>Nenhum áudio sai do seu aparelho</h2>
+            <p>
+              A transcrição acontece na CPU local, com OpenAI Whisper (faster-whisper no desktop e whisper.cpp no Android).
+              Não há conta, telemetria, anúncios nem servidor nosso.
+            </p>
+            <a class="btn" href="privacidade.html">Ler a política de privacidade</a>
+          </div>
+          <ul class="privacy-list">
+            <li>🔒 Áudio e texto ficam somente no seu dispositivo</li>
+            <li>🌐 Internet só para baixar o modelo de IA escolhido, no primeiro uso</li>
+            <li>🎤 Microfone só é pedido quando você inicia uma gravação</li>
+            <li>📄 Sem anúncios, sem rastreadores, sem coleta de dados</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <section class="card">
-      <h2>📥 Como usar</h2>
-      <ul>
-        <li><strong>Windows:</strong> baixe o <code>.exe</code> e dê dois cliques. Não precisa instalar nada.</li>
-        <li><strong>Linux:</strong> extraia o <code>.tar.gz</code> e execute <code>./FeatherTranskript/FeatherTranskript</code>.</li>
-        <li><strong>Android:</strong> baixe o <code>.apk</code> e instale (permita "apps de fontes desconhecidas").</li>
-      </ul>
-      <p class="download-note">No Android há três formas de transcrever: <strong>Gravar</strong> (gravação completa, mais precisa), <strong>Ao vivo</strong> (texto aparecendo enquanto você fala) e <strong>Importar</strong> (escolha um áudio que já existe no celular). Em todos, dá para ler em texto corrido ou com tempos e salvar em <code>.txt</code> ou <code>.srt</code>.</p>
-      <p>No primeiro uso, o modelo de IA é baixado da internet (de ~75 MB a ~3 GB, conforme o modelo escolhido) e fica em cache. Depois, funciona offline.</p>
-    </section>
-    <section class="card" id="apoiar">
-      <h2>💛 Apoie o projeto</h2>
-      <p>O FeatherTranskript é gratuito e de código aberto. Se ele te ajuda, considere apoiar:</p>
-      <div class="support-grid">
-        <div class="support-box">
-          <h3>Pix (QR Code)</h3>
-          <img src="pix_qrcode.png" alt="QR Code Pix" class="pix-qr">
-          <button class="btn gray copy-btn" id="copy-pix" type="button">📋 Copiar chave Pix</button>
-          <p class="pix-tip">Chave aleatória: escaneie o QR ou use o copia e cola.</p>
+    <section class="block" id="apoiar">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Apoie o projeto</span>
+          <h2>Feito para ser gratuito e aberto</h2>
+          <p>Se o FeatherTranskript ajuda o seu trabalho ou estudo, considere apoiar o desenvolvimento:</p>
         </div>
-        <div class="support-box">
-          <h3>Ko-fi</h3>
-          <p>Apoie com um cafezinho e acompanhe o projeto:</p>
-          <a class="btn teal" href="https://ko-fi.com/wenningtondaquino" target="_blank" rel="noopener">☕ ko-fi.com/wenningtondaquino</a>
-          <p class="pix-tip">Qualquer valor ajuda a manter o projeto no ar.</p>
+        <div class="card">
+          <div class="support-grid">
+            <div class="support-box">
+              <h3>💙 Pix (QR Code)</h3>
+              <img src="pix_qrcode.png" alt="QR Code Pix" class="pix-qr" width="176" height="176" loading="lazy">
+              <button class="btn gray copy-btn" id="copy-pix" type="button">📋 Copiar chave Pix</button>
+              <p class="pix-tip">Chave aleatória: escaneie o QR ou use o copia e cola.</p>
+            </div>
+            <div class="support-box">
+              <h3>☕ Ko-fi</h3>
+              <p>Apoie com um cafezinho e acompanhe o projeto:</p>
+              <a class="btn teal" href="https://ko-fi.com/wenningtondaquino" target="_blank" rel="noopener">☕ ko-fi.com/wenningtondaquino</a>
+              <p class="pix-tip">Qualquer valor ajuda a manter o projeto no ar.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <img src="mark-deep.png" alt="FeatherTranskript" width="40" height="40"> × <img src="getmeplogo.png" alt="GETMEP">
-    <br>
-    Fomentado pelo <strong>GETMEP</strong> — Grupo de Estudos Teórico-Metodológicos em Educação e Pesquisa,
-    vinculado à <strong>Universidade de Pernambuco (UPE)</strong>.
-    <br>
-    <a href="https://getmep-study.vercel.app/">getmep-study.vercel.app</a> ·
-    <a href="mailto:wenningtondiasx25@gmail.com">wenningtondiasx25@gmail.com</a>
-    <div class="pix">💛 <a href="#apoiar">Apoie o projeto</a> — Pix ou Ko-fi</div>
-    <div>© 2026 Wennington Dias · GETMEP/UPE · <a href="licenca.html">Licença MIT</a></div>
+    <div class="footer-logos">
+      <img src="mark-deep.png" alt="FeatherTranskript" width="42" height="42">
+      <span>×</span>
+      <span class="footer-getmep"><img src="getmeplogo.png" alt="GETMEP"></span>
+    </div>
+    <div>
+      Fomentado pelo <strong>GETMEP</strong> — Grupo de Estudos Teórico-Metodológicos em Educação e Pesquisa,
+      vinculado à <strong>Universidade de Pernambuco (UPE)</strong>.
+    </div>
+    <div class="footer-links">
+      <a href="licenca.html">Licença MIT</a>
+      <a href="privacidade.html">Privacidade</a>
+      <a href="termos.html">Termos de uso</a>
+      <a href="https://github.com/Wennington123/FeatherTranskript" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://getmep-study.vercel.app/" target="_blank" rel="noopener">getmep-study.vercel.app</a>
+      <a href="mailto:wenningtondiasx25@gmail.com">wenningtondiasx25@gmail.com</a>
+    </div>
+    <div class="footer-note">© 2026 Wennington Dias · GETMEP/UPE · 💛 <a href="#apoiar">Apoie o projeto</a> — Pix ou Ko-fi</div>
   </footer>
 
   <script>
     const repo = "Wennington123/FeatherTranskript";
     const pixCode = "00020126580014br.gov.bcb.pix01368eb4ec02-4a67-42b1-b3dc-6243efcd426a5204000053039865802BR5907YooFree6006RECIFE62070503***63042CC1";
 
-    document.getElementById("copy-pix").addEventListener("click", async (e) => {
+    document.getElementById("copy-pix").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
       try {
         await navigator.clipboard.writeText(pixCode);
-        e.target.textContent = "✅ Código copiado!";
+        button.textContent = "✅ Código copiado!";
       } catch (err) {
-        e.target.textContent = pixCode;
+        button.textContent = pixCode;
       }
-      setTimeout(() => { e.target.textContent = "📋 Copiar código Pix"; }, 2500);
+      setTimeout(() => { button.textContent = "📋 Copiar chave Pix"; }, 2500);
     });
+
+    function setDownloadLinks(platform, url) {
+      document.querySelectorAll(`[data-dl="${platform}"]`).forEach((el) => {
+        if (url) el.href = url;
+      });
+    }
 
     async function findRelease(prefix) {
       const resp = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=30`);
       if (!resp.ok) throw new Error("GitHub API");
       const releases = await resp.json();
-      return releases.find(r => !r.draft && !r.prerelease && r.tag_name.startsWith(prefix));
+      return releases.find((r) => !r.draft && !r.prerelease && r.tag_name.startsWith(prefix));
     }
 
     function assetUrl(release, suffix) {
-      const asset = (release.assets || []).find(a => a.name.toLowerCase().endsWith(suffix));
+      const asset = (release.assets || []).find((a) => a.name.toLowerCase().endsWith(suffix));
       return asset ? asset.browser_download_url : null;
     }
 
-    function setBtn(id, url) {
-      if (url) document.getElementById(id).href = url;
-    }
-
     (async () => {
+      const note = document.getElementById("dl-note");
       try {
         const [desktop, apk] = await Promise.all([findRelease("desktop-v"), findRelease("apk-v")]);
-        setBtn("dl-windows", desktop && assetUrl(desktop, ".exe"));
-        setBtn("dl-linux", desktop && assetUrl(desktop, ".tar.gz"));
-        setBtn("dl-android", apk && assetUrl(apk, ".apk"));
-        const version = desktop ? desktop.tag_name.replace("desktop-v", "") : null;
-        document.getElementById("dl-note").textContent = version
-          ? `Links apontam para a versão desktop mais recente: v${version}.`
-          : "Ainda não há release desktop publicada — acompanhe a página de releases.";
+        if (desktop) {
+          setDownloadLinks("windows", assetUrl(desktop, ".exe"));
+          setDownloadLinks("linux", assetUrl(desktop, ".tar.gz"));
+        }
+        if (apk) setDownloadLinks("android", assetUrl(apk, ".apk"));
+        const parts = [];
+        if (desktop) parts.push(`desktop v${desktop.tag_name.replace("desktop-v", "")}`);
+        if (apk) parts.push(`Android v${apk.tag_name.replace("apk-v", "")}`);
+        note.textContent = parts.length
+          ? `Links atualizados para as releases mais recentes: ${parts.join(" · ")}.`
+          : "Ainda não há release publicada — acompanhe a página de releases.";
       } catch (e) {
-        document.getElementById("dl-note").innerHTML =
-          'Não foi possível verificar a versão mais recente. Use a <a href="https://github.com/Wennington123/FeatherTranskript/releases">página de releases</a>.';
+        note.innerHTML = 'Não foi possível verificar a versão mais recente agora. Use a <a href="https://github.com/Wennington123/FeatherTranskript/releases">página de releases</a>.';
       }
     })();
   </script>

@@ -2,6 +2,7 @@ import * as FileSystem from 'expo-file-system';
 import { initWhisper, initWhisperVad, libVersion } from 'whisper.rn';
 import type { WhisperContext, WhisperVadContext } from 'whisper.rn';
 import { Platform } from 'react-native';
+import { t } from './i18n';
 
 export type WhisperModelSize = 'tiny' | 'base' | 'small' | 'medium' | 'large-v3';
 
@@ -54,13 +55,13 @@ async function downloadFile(url: string, dest: string, onProgress?: (p: number) 
   );
   const result = await downloadResumable.downloadAsync();
   if (!result || !result.uri) {
-    throw new Error('Falha no download do modelo.');
+    throw new Error(t('engine.downloadFailed'));
   }
   // O servidor pode responder 200 com uma página de erro pequena — nunca aceitar isso como modelo.
   const size = await fileSize(dest);
   if (size < 100 * 1024) {
     await FileSystem.deleteAsync(dest, { idempotent: true });
-    throw new Error('Arquivo do modelo inválido (download incompleto).');
+    throw new Error(t('engine.invalidModelFile'));
   }
   return result.uri;
 }
@@ -105,19 +106,19 @@ export const WhisperEngine = {
   ): Promise<LoadedEngine | null> {
     if (options.cacheOnly && !(await WhisperEngine.isCached(size))) return null;
 
-    onProgress?.('Baixando modelo de IA…', 0);
-    const whisperPath = await getModelPath(size, (p) => onProgress?.('Baixando modelo de IA…', p * 0.7));
-    onProgress?.('Baixando VAD…', 0.72);
-    const vadPath = await getVadPath((p) => onProgress?.('Baixando VAD…', 0.72 + p * 0.18));
+    onProgress?.(t('engine.downloadingModel'), 0);
+    const whisperPath = await getModelPath(size, (p) => onProgress?.(t('engine.downloadingModel'), p * 0.7));
+    onProgress?.(t('engine.downloadingVad'), 0.72);
+    const vadPath = await getVadPath((p) => onProgress?.(t('engine.downloadingVad'), 0.72 + p * 0.18));
 
-    onProgress?.('Carregando modelo na memória…', 0.92);
+    onProgress?.(t('engine.loadingIntoMemory'), 0.92);
     const whisper = await initWhisper({ filePath: whisperPath });
     const vad = await initWhisperVad({
       filePath: vadPath,
       useGpu: Platform.OS === 'ios',
       nThreads: 4,
     });
-    onProgress?.('Pronto!', 1);
+    onProgress?.(t('engine.ready'), 1);
     return { whisper, vad, size };
   },
 };

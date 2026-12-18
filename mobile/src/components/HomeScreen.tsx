@@ -16,6 +16,7 @@ import { useTranscriber } from '../useTranscriber';
 import { segmentsToSrt, segmentsToText, segmentsToTimestamped } from '../transcribe';
 import { decodeToWav } from '../../modules/audio-converter';
 import { useM3 } from '../m3/theme';
+import { useI18n, defaultTranscriptionLang, type MessageKey } from '../i18n';
 import {
   Button, Card, Divider, ExtendedFab, FilterChip, IconButton, LinearProgress,
   ListItem, Screen, SegmentedButtons, TextField, TopAppBar, useSnackbar,
@@ -35,28 +36,33 @@ const PIX_CODE = '00020126580014br.gov.bcb.pix01368eb4ec02-4a67-42b1-b3dc-6243ef
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 const KOFI_URL = 'https://ko-fi.com/wenningtondaquino';
 
-const MODELS: { size: WhisperModelSize; hint: string }[] = [
-  { size: 'tiny', hint: '~75 MB' },
-  { size: 'base', hint: '~142 MB' },
-  { size: 'small', hint: '~466 MB' },
-  { size: 'medium', hint: '~1,5 GB' },
-  { size: 'large-v3', hint: '~3 GB' },
+const MODELS: { size: WhisperModelSize; hintKey: MessageKey }[] = [
+  { size: 'tiny', hintKey: 'model.tiny' },
+  { size: 'base', hintKey: 'model.base' },
+  { size: 'small', hintKey: 'model.small' },
+  { size: 'medium', hintKey: 'model.medium' },
+  { size: 'large-v3', hintKey: 'model.largeV3' },
 ];
-
-const LANG_LABEL: Record<LangOption, string> = { pt: 'PT-BR', en: 'Inglês', auto: 'Detectar' };
 
 type PickedFile = { uri: string; name: string; size?: number };
 
 export function HomeScreen() {
   const t = useM3();
+  const { t: msg, locale } = useI18n();
   const insets = useSafeAreaInsets();
   const snackbar = useSnackbar();
+
+  const LANG_LABEL: Record<LangOption, string> = {
+    pt: msg('lang.ptBR'),
+    en: msg('lang.english'),
+    auto: msg('lang.detect'),
+  };
 
   const { granted, request } = useMicrophonePermission();
   const [source, setSource] = useState<Source>('record');
   const [format, setFormat] = useState<OutputFormat>('text');
   const [model, setModel] = useState<WhisperModelSize>('base');
-  const [lang, setLang] = useState<LangOption>('pt');
+  const [lang, setLang] = useState<LangOption>(() => defaultTranscriptionLang(locale));
   const [engine, setEngine] = useState<LoadedEngine | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadMsg, setLoadMsg] = useState('');
@@ -109,7 +115,7 @@ export function HomeScreen() {
     if (loading) return engineRef.current;
     setLoading(true);
     setLoadProgress(null);
-    setLoadMsg('Iniciando…');
+    setLoadMsg(msg('home.starting'));
     try {
       const eng = await WhisperEngine.load(model, (stage, p) => {
         setLoadMsg(stage);
@@ -118,13 +124,13 @@ export function HomeScreen() {
       if (eng) {
         engineRef.current = eng;
         setEngine(eng);
-        snackbar.show(`Modelo ${model} pronto.`);
+        snackbar.show(msg('home.modelReadySnackbar', { model }));
       }
       return eng;
     } catch (e) {
       console.error('[engine] carga falhou:', e);
-      snackbar.show('Não foi possível baixar o modelo. Verifique sua conexão.', {
-        actionLabel: 'Tentar',
+      snackbar.show(msg('engine.downloadFailed'), {
+        actionLabel: msg('home.retry'),
         onAction: loadEngine,
       });
       return null;
@@ -141,7 +147,7 @@ export function HomeScreen() {
   const ensureMic = async (): Promise<boolean> => {
     if (granted === true) return true;
     const ok = await request();
-    if (!ok) snackbar.show('É necessário permitir o microfone para gravar.');
+    if (!ok) snackbar.show(msg('home.errMicPermission'));
     return ok;
   };
 
@@ -153,7 +159,7 @@ export function HomeScreen() {
     try {
       await rec.start();
     } catch {
-      snackbar.show('Não foi possível iniciar a gravação.');
+      snackbar.show(msg('home.errStartRecording'));
     }
   };
 
@@ -161,19 +167,19 @@ export function HomeScreen() {
     const result = await rec.stop();
     const eng = engineRef.current;
     if (!result) {
-      snackbar.show('Nenhum áudio foi capturado. Verifique o microfone.');
+      snackbar.show(msg('home.errNoAudio'));
       return;
     }
     if (result.durationMs < 400) {
-      snackbar.show('Gravação muito curta — fale por alguns segundos.');
+      snackbar.show(msg('home.errRecordingTooShort'));
       return;
     }
     if (result.peak < 500) {
-      snackbar.show('Nenhuma fala detectada. Verifique se o microfone está livre.');
+      snackbar.show(msg('home.errNoSpeech'));
       return;
     }
     if (!eng) {
-      snackbar.show('O modelo ainda não está pronto.');
+      snackbar.show(msg('home.errModelNotReady'));
       return;
     }
     await tr.run(eng.whisper, result.path, lang);
@@ -216,13 +222,13 @@ export function HomeScreen() {
       const decoded = await decodeToWav(picked.uri, target);
       console.log(`[import] ${picked.name} → ${(decoded.durationMs / 1000).toFixed(1)}s`);
       if (decoded.durationMs < 400) {
-        snackbar.show('O arquivo é curto demais para transcrever.');
+        snackbar.show(msg('home.errImportTooShort'));
         return;
       }
       await tr.run(eng.whisper, decoded.path, lang);
     } catch (e) {
       console.error('[import] falhou:', e);
-      snackbar.show('Não consegui ler esse arquivo de áudio.');
+      snackbar.show(msg('home.errImportRead'));
     }
   };
 
@@ -239,20 +245,20 @@ export function HomeScreen() {
     const path = `${FileSystem.documentDirectory}transcricao_${Date.now()}.${ext}`;
     await FileSystem.writeAsStringAsync(path, content);
     if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(path);
-    else snackbar.show(`Arquivo salvo em ${path}`);
+    else snackbar.show(msg('home.savedTo', { path }));
   };
 
   const fabLabel = busy
-    ? 'Transcrevendo…'
+    ? msg('home.transcribingEllipsis')
     : loading
-      ? 'Preparando modelo…'
+      ? msg('home.preparingModel')
       : !engine
-        ? 'Carregue o modelo'
+        ? msg('home.loadModel')
         : isCapturing
-          ? 'Parar'
+          ? msg('home.stop')
           : source === 'live'
-            ? 'Gravar ao vivo'
-            : 'Iniciar gravação';
+            ? msg('home.recordLive')
+            : msg('home.startRecording');
 
   const onFab = () => {
     if (busy) return;
@@ -279,8 +285,8 @@ export function HomeScreen() {
         actions={
           <IconButton
             icon="help-outline"
-            label="Sobre o projeto"
-            onPress={() => snackbar.show('FeatherTranskript — transcrição local com Whisper. Projeto GETMEP/UPE.')}
+            label={msg('home.aboutA11y')}
+            onPress={() => snackbar.show(msg('home.aboutMessage'))}
           />
         }
       />
@@ -288,15 +294,15 @@ export function HomeScreen() {
       <Screen>
         <View style={styles.hero}>
           <Text style={[t.type.headlineMedium, { color: t.colors.onSurface }]}>
-            Transcreva áudio sem sair do aparelho
+            {msg('home.heroTitle')}
           </Text>
           <Text style={[t.type.bodyMedium, { color: t.colors.onSurfaceVariant }]}>
-            Grave ao vivo, importe um arquivo ou transcreva uma gravação — tudo offline.
+            {msg('home.heroSubtitle')}
           </Text>
         </View>
 
         <Card variant="filled">
-          <Text style={[t.type.titleMedium, { color: t.colors.onSurface }]}>Como transcrever</Text>
+          <Text style={[t.type.titleMedium, { color: t.colors.onSurface }]}>{msg('home.howToTranscribe')}</Text>
           <SegmentedButtons<Source>
             value={source}
             onChange={(v) => {
@@ -305,21 +311,21 @@ export function HomeScreen() {
               setManualText(null);
             }}
             options={[
-              { value: 'record', label: 'Gravar', icon: 'mic' },
-              { value: 'live', label: 'Ao vivo', icon: 'graphic-eq' },
-              { value: 'import', label: 'Importar', icon: 'folder-open' },
+              { value: 'record', label: msg('home.modeRecord'), icon: 'mic' },
+              { value: 'live', label: msg('home.modeLive'), icon: 'graphic-eq' },
+              { value: 'import', label: msg('home.modeImport'), icon: 'folder-open' },
             ]}
             style={styles.modeSegment}
           />
 
           <Text style={[t.type.labelLarge, styles.sectionLabel, { color: t.colors.onSurfaceVariant }]}>
-            Modelo de IA
+            {msg('home.aiModel')}
           </Text>
           <View style={styles.chipRow}>
             {MODELS.map((m) => (
               <FilterChip
                 key={m.size}
-                label={`${m.size} · ${m.hint}`}
+                label={`${m.size} · ${msg(m.hintKey)}`}
                 selected={model === m.size}
                 onPress={() => setModel(m.size)}
                 disabled={loading || isCapturing || busy}
@@ -328,12 +334,12 @@ export function HomeScreen() {
           </View>
 
           <Text style={[t.type.labelLarge, styles.sectionLabel, { color: t.colors.onSurfaceVariant }]}>
-            Idioma
+            {msg('home.language')}
           </Text>
           <View style={styles.chipRow}>
-            <FilterChip label="🇧🇷 PT-BR" selected={lang === 'pt'} onPress={() => setLang('pt')} disabled={busy} />
-            <FilterChip label="🇺🇸 Inglês" selected={lang === 'en'} onPress={() => setLang('en')} disabled={busy} />
-            <FilterChip label="🔍 Automático" selected={lang === 'auto'} onPress={() => setLang('auto')} disabled={busy} />
+            <FilterChip label={`🇧🇷 ${msg('lang.ptBR')}`} selected={lang === 'pt'} onPress={() => setLang('pt')} disabled={busy} />
+            <FilterChip label={msg('lang.chipEnglish')} selected={lang === 'en'} onPress={() => setLang('en')} disabled={busy} />
+            <FilterChip label={msg('lang.chipAuto')} selected={lang === 'auto'} onPress={() => setLang('auto')} disabled={busy} />
           </View>
 
           <Divider style={styles.divider} />
@@ -342,17 +348,17 @@ export function HomeScreen() {
             leading={engine ? 'check-circle' : loading ? 'downloading' : 'cloud-download'}
             title={
               engine
-                ? `Modelo ${engine.size} pronto`
+                ? msg('home.modelReadyTitle', { model: engine.size })
                 : loading
-                  ? 'Preparando modelo…'
-                  : 'Modelo não carregado'
+                  ? msg('home.preparingModel')
+                  : msg('home.modelNotLoaded')
             }
             description={
               engine
-                ? `${LANG_LABEL[lang]} · execução local (CPU)`
+                ? msg('lang.engineMeta', { language: LANG_LABEL[lang] })
                 : loading
                   ? `${loadMsg}${loadProgress != null ? ` · ${Math.round(loadProgress * 100)}%` : ''}`
-                  : 'O download acontece uma única vez e fica em cache.'
+                  : msg('home.modelDownloadOnce')
             }
           />
 
@@ -364,7 +370,7 @@ export function HomeScreen() {
 
           {!engine && !loading ? (
             <Button
-              label="Carregar modelo de IA"
+              label={msg('home.loadAiModel')}
               icon="download"
               variant="filled"
               onPress={loadEngine}
@@ -378,10 +384,10 @@ export function HomeScreen() {
           <Card variant="outlined">
             <View style={styles.resultHeader}>
               <MaterialIcons name="folder-open" size={20} color={t.colors.primary} />
-              <Text style={[t.type.titleMedium, { color: t.colors.onSurface, flex: 1 }]}>Importar áudio</Text>
+              <Text style={[t.type.titleMedium, { color: t.colors.onSurface, flex: 1 }]}>{msg('home.importAudio')}</Text>
             </View>
             <Button
-              label={picked ? 'Trocar arquivo' : 'Escolher arquivo'}
+              label={picked ? msg('home.changeFile') : msg('home.chooseFile')}
               icon="audio-file"
               variant="tonal"
               onPress={pickFile}
@@ -392,15 +398,15 @@ export function HomeScreen() {
               <ListItem
                 leading="insert-drive-file"
                 title={picked.name}
-                description={formatSize(picked.size) ?? 'Arquivo selecionado'}
+                description={formatSize(picked.size) ?? msg('home.fileSelected')}
               />
             ) : (
               <Text style={[t.type.bodySmall, styles.helper, { color: t.colors.onSurfaceVariant }]}>
-                MP3, M4A, OGG, FLAC, WAV… o áudio é convertido no próprio aparelho.
+                {msg('home.importHelper')}
               </Text>
             )}
             <Button
-              label="Transcrever arquivo"
+              label={msg('home.transcribeFile')}
               icon="play-arrow"
               variant="filled"
               onPress={transcribeImported}
@@ -413,7 +419,7 @@ export function HomeScreen() {
               <View style={styles.progressWrap}>
                 <LinearProgress progress={tr.progress / 100} />
                 <Text style={[t.type.labelSmall, styles.progressLabel, { color: t.colors.onSurfaceVariant }]}>
-                  {tr.progress > 0 ? `${Math.round(tr.progress)}% · ` : ''}{tr.elapsed}s · pode editar o texto enquanto isso
+                  {tr.progress > 0 ? `${Math.round(tr.progress)}% · ` : ''}{tr.elapsed}s · {msg('home.editMeanwhile')}
                 </Text>
               </View>
             ) : null}
@@ -424,9 +430,9 @@ export function HomeScreen() {
           <Card variant="outlined">
             <View style={styles.resultHeader}>
               <MaterialIcons name="article" size={20} color={t.colors.primary} />
-              <Text style={[t.type.titleMedium, { color: t.colors.onSurface, flex: 1 }]}>Transcrição</Text>
+              <Text style={[t.type.titleMedium, { color: t.colors.onSurface, flex: 1 }]}>{msg('home.transcription')}</Text>
               <Text style={[t.type.labelSmall, { color: t.colors.onSurfaceVariant }]}>
-                {wordCount} {wordCount === 1 ? 'palavra' : 'palavras'}
+                {wordCount} {wordCount === 1 ? msg('home.word') : msg('home.words')}
               </Text>
             </View>
 
@@ -434,7 +440,7 @@ export function HomeScreen() {
               <View style={styles.progressWrap}>
                 <LinearProgress progress={tr.progress / 100} />
                 <Text style={[t.type.labelSmall, styles.progressLabel, { color: t.colors.onSurfaceVariant }]}>
-                  Transcrevendo · {tr.elapsed}s{tr.progress > 0 ? ` · ${Math.round(tr.progress)}%` : ''}
+                  {msg('home.transcribingProgress', { elapsed: tr.elapsed })}{tr.progress > 0 ? ` · ${Math.round(tr.progress)}%` : ''}
                 </Text>
               </View>
             ) : null}
@@ -443,8 +449,8 @@ export function HomeScreen() {
               value={format}
               onChange={setFormat}
               options={[
-                { value: 'text', label: 'Texto' },
-                { value: 'timed', label: 'Com tempos', disabled: source === 'live' },
+                { value: 'text', label: msg('home.text') },
+                { value: 'timed', label: msg('home.withTimestamps'), disabled: source === 'live' },
               ]}
               style={{ marginBottom: 12 }}
             />
@@ -452,12 +458,12 @@ export function HomeScreen() {
             {format === 'timed' ? (
               <View style={[styles.timedBox, { backgroundColor: t.colors.surfaceContainerLow, borderColor: t.colors.outlineVariant }]}>
                 <Text selectable style={[t.type.bodyMedium, { color: t.colors.onSurface }]}>
-                  {timedText || 'Os tempos aparecem ao final da transcrição.'}
+                  {timedText || msg('home.timestampsHint')}
                 </Text>
               </View>
             ) : (
               <TextField
-                label="Texto reconhecido (editável)"
+                label={msg('home.recognizedTextLabel')}
                 value={displayText}
                 multiline
                 minHeight={150}
@@ -468,7 +474,7 @@ export function HomeScreen() {
 
             <View style={styles.resultActions}>
               <Button
-                label="Salvar .txt"
+                label={msg('home.saveTxt')}
                 icon="description"
                 variant="tonal"
                 onPress={() => exportFile('txt')}
@@ -476,7 +482,7 @@ export function HomeScreen() {
                 style={{ flex: 1 }}
               />
               <Button
-                label="Salvar .srt"
+                label={msg('home.saveSrt')}
                 icon="subtitles"
                 variant="tonal"
                 onPress={() => exportFile('srt')}
@@ -493,19 +499,19 @@ export function HomeScreen() {
               <MaterialIcons name="favorite" size={20} color={t.colors.onTertiaryContainer} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[t.type.titleMedium, { color: t.colors.onSurface }]}>Apoie o projeto</Text>
+              <Text style={[t.type.titleMedium, { color: t.colors.onSurface }]}>{msg('home.supportProject')}</Text>
               <Text style={[t.type.bodySmall, { color: t.colors.onSurfaceVariant }]}>
-                Seu Pix mantém o desenvolvimento e os downloads no ar.
+                {msg('home.supportDesc')}
               </Text>
             </View>
           </View>
           <Image source={{ uri: pixQr }} style={styles.pixQr} />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Copiar código Pix"
+            accessibilityLabel={msg('home.copyPixA11y')}
             onPress={async () => {
               await Clipboard.setStringAsync(PIX_CODE);
-              snackbar.show('Código Pix copiado.');
+              snackbar.show(msg('home.pixCopied'));
             }}
             android_ripple={{ color: t.colors.primary }}
             style={({ pressed }) => [
@@ -516,14 +522,14 @@ export function HomeScreen() {
           >
             <MaterialIcons name="content-copy" size={16} color={t.colors.onSurfaceVariant} />
             <Text style={[t.type.labelLarge, styles.pixKeyText, { color: t.colors.onSurface }]}>
-              Copiar chave Pix
+              {msg('home.copyPixKey')}
             </Text>
           </Pressable>
           <Text style={[t.type.bodySmall, styles.pixTip, { color: t.colors.onSurfaceVariant }]}>
-            Chave aleatória · use o QR ou o copia e cola
+            {msg('home.pixTip')}
           </Text>
           <Button
-            label="Apoiar no Ko-fi"
+            label={msg('home.supportKofi')}
             icon="local-cafe"
             variant="tonal"
             onPress={() => Linking.openURL(KOFI_URL)}
@@ -542,16 +548,16 @@ export function HomeScreen() {
           </View>
           <Divider style={styles.divider} />
           <Text style={[t.type.titleSmall, styles.center, { color: t.colors.onSurface }]}>
-            GETMEP — Grupo de Estudos Teórico-Metodológicos em Educação e Pesquisa
+            {msg('home.getmepName')}
           </Text>
           <Text style={[t.type.bodySmall, styles.center, { color: t.colors.onSurfaceVariant }]}>
-            Vinculado à Universidade de Pernambuco (UPE).
+            {msg('home.getmepAffiliation')}
           </Text>
           <Text style={[t.type.bodySmall, styles.center, { color: t.colors.onSurfaceVariant }]}>
             🌐 getmep-study.vercel.app · 📧 wenningtondiasx25@gmail.com
           </Text>
           <Text style={[t.type.labelSmall, styles.center, { color: t.colors.onSurfaceVariant, marginTop: 8 }]}>
-            FeatherTranskript v{APP_VERSION} · OpenAI Whisper (on-device)
+            {msg('home.footerVersion', { version: APP_VERSION })}
           </Text>
         </Card>
       </Screen>

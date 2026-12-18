@@ -4,12 +4,13 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { HomeScreen } from './src/components/HomeScreen';
 import { SnackbarProvider } from './src/m3/components';
 import { M3Provider, useM3 } from './src/m3/theme';
+import { I18nProvider } from './src/i18n';
 
 function Shell() {
   const { dark, colors } = useM3();
   return (
     <SafeAreaProvider style={{ flex: 1, backgroundColor: colors.surface }}>
-      <StatusBar style={dark ? 'light' : 'dark'} translucent backgroundColor="transparent" />
+      <StatusBar style={dark ? 'light' : 'dark'} />
       <SnackbarProvider>
         <HomeScreen />
       </SnackbarProvider>
@@ -29,7 +30,9 @@ export default function App() {
 
   return (
     <M3Provider mode="auto">
-      <Shell />
+      <I18nProvider>
+        <Shell />
+      </I18nProvider>
     </M3Provider>
   );
 }

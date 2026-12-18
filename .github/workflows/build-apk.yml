@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Versão do app (ex.: 1.0.0)"
-        required: true
-        default: "1.0.0"
+        description: "Versão (vazio = mobile/app.json). Deve bater com app.json."
+        required: false
+        default: ""
   push:
     tags:
-      - "v*"
+      - "apk-v*"
 
 permissions:
   contents: write
@@ -53,29 +53,42 @@ jobs:
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           "$SDKMANAGER" "ndk;26.1.10909125" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Definir versão
+      - name: Validar versão (fonte única: mobile/app.json)
         id: version
         working-directory: mobile
         env:
           INPUT_VERSION: ${{ inputs.version }}
           REF_NAME: ${{ github.ref_name }}
-          RUN_NUMBER: ${{ github.run_number }}
         run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
-            VERSION="${REF_NAME#v}"
-          else
-            VERSION="$INPUT_VERSION"
-          fi
-          VERSION="$VERSION" node -e '
-            const fs = require("fs");
-            const app = JSON.parse(fs.readFileSync("app.json", "utf8"));
-            app.expo.version = process.env.VERSION;
-            app.expo.android.versionCode = Number(process.env.RUN_NUMBER);
-            fs.writeFileSync("app.json", JSON.stringify(app, null, 2) + "\n");
-          '
-          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=apk-v$VERSION" >> "$GITHUB_OUTPUT"
-          echo "apk=FeatherTranskript-v$VERSION.apk" >> "$GITHUB_OUTPUT"
+          node - <<'NODE'
+          const fs = require('fs');
+          const app = JSON.parse(fs.readFileSync('app.json', 'utf8'));
+          const version = app.expo.version;
+          const versionCode = app.expo.android && app.expo.android.versionCode;
+          if (!version || !Number.isInteger(versionCode) || versionCode <= 0) {
+            console.error('mobile/app.json precisa de expo.version e expo.android.versionCode válidos');
+            process.exit(1);
+          }
+          const expectedTag = `apk-v${version}`;
+          const isTag = process.env.GITHUB_REF_TYPE === 'tag';
+          if (isTag && process.env.REF_NAME !== expectedTag) {
+            console.error(`Tag ${process.env.REF_NAME} não corresponde a mobile/app.json (${expectedTag})`);
+            process.exit(1);
+          }
+          const input = (process.env.INPUT_VERSION || '').trim().replace(/^apk-v/, '');
+          if (input && input !== version) {
+            console.error(`Versão informada (${input}) difere de mobile/app.json (${version})`);
+            process.exit(1);
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, [
+            `value=${version}`,
+            `version_code=${versionCode}`,
+            `tag=${expectedTag}`,
+            `apk=FeatherTranskript-v${version}.apk`,
+            '',
+          ].join('\n'));
+          console.log(`Versão ${version} (versionCode ${versionCode}) · tag ${expectedTag}`);
+          NODE
 
       - name: Instalar dependências
         working-directory: mobile
@@ -83,6 +96,8 @@ jobs:
 
       - name: Gerar projeto Android
         working-directory: mobile
+        env:
+          EXPO_NO_TELEMETRY: "1"
         run: npx expo prebuild --platform android --no-install --clean
 
       - name: Ajustar Gradle
@@ -91,6 +106,12 @@ jobs:
           sed -i 's/-Xmx2048m -XX:MaxMetaspaceSize=512m/-Xmx4g -XX:MaxMetaspaceSize=1g/' android/gradle.properties
           sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=arm64-v8a,armeabi-v7a/' android/gradle.properties
           printf '\norg.gradle.parallel=true\norg.gradle.caching=true\n' >> android/gradle.properties
+
+      - name: Verificar versionCode/versionName gerados
+        working-directory: mobile
+        run: |
+          grep -Eq "versionCode ${{ steps.version.outputs.version_code }}$" android/app/build.gradle
+          grep -Eq "versionName \"${{ steps.version.outputs.value }}\"$" android/app/build.gradle
 
       - name: Configurar assinatura
         if: env.ANDROID_KEYSTORE_BASE64 != ''
@@ -140,10 +161,11 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           name: FeatherTranskript v${{ steps.version.outputs.value }}
           body: |
-            APK do FeatherTranskript v${{ steps.version.outputs.value }} (build ${{ github.run_number }}).
+            APK do FeatherTranskript v${{ steps.version.outputs.value }} (versionCode ${{ steps.version.outputs.version_code }}).
 
-            - Android 7.0+ (minSdk 24)
+            - Android 7.0+ (minSdk 24), arm64-v8a e armeabi-v7a
             - APK assinado, pronto para instalação direta
+            - Interface em inglês (padrão) e português do Brasil (segue o idioma do aparelho)
             - Modos: Gravar, Ao vivo e Importar áudio
             - Saída em texto corrido ou com marcação de tempo (.txt / .srt)
             - Transcrição 100% on-device

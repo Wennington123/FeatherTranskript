@@ -1,0 +1,5 @@
+FeatherTranskript 1.3.6 (15)
+• Novo: inglês agora é o idioma padrão; português do Brasil é selecionado automaticamente em aparelhos em português (com seletor de idioma por app no Android 13+).
+• Removidas permissões não usadas de mídia/armazenamento e de sobreposição.
+• versionCode determinístico, seguindo o app.json.
+• Ajustes de interface e download menor.

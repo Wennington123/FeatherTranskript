@@ -7,6 +7,7 @@ import {
 } from 'whisper.rn/src/realtime-transcription';
 import { AudioPcmStreamAdapter } from 'whisper.rn/src/realtime-transcription/adapters/AudioPcmStreamAdapter';
 import type { WhisperContext, WhisperVadContext } from 'whisper.rn';
+import { t } from './i18n';
 
 export type LangOption = 'pt' | 'en' | 'auto';
 
@@ -18,7 +19,7 @@ export function useRealtime() {
   const start = useCallback(
     async (whisper: WhisperContext | null, vad: WhisperVadContext | null, lang: LangOption) => {
       if (!whisper || !vad) {
-        setPartial('Modelo não carregado. Aguarde o carregamento e tente novamente.');
+        setPartial(t('realtime.modelNotLoaded'));
         return;
       }
       try {
@@ -50,7 +51,7 @@ export function useRealtime() {
               }
             },
             onStatusChange: (active: boolean) => setIsActive(active),
-            onError: (err: string) => setPartial(`Erro: ${err}`),
+            onError: (err: string) => setPartial(t('realtime.errorWith', { error: err })),
           },
         );
         transcriberRef.current = transcriber;
@@ -58,7 +59,7 @@ export function useRealtime() {
         await transcriber.start();
       } catch (e) {
         console.error('Erro no realtime:', e);
-        setPartial('Erro ao iniciar transcrição ao vivo.');
+        setPartial(t('realtime.startError'));
       }
     },
     [],

@@ -1,0 +1,5 @@
+FeatherTranskript 1.3.6 (15)
+• New: English is now the default language; Brazilian Portuguese is selected automatically on Portuguese devices (plus per-app language picker on Android 13+).
+• Removed unused media/storage and overlay permissions.
+• Deterministic versionCode following app.json.
+• UI polish and smaller download.

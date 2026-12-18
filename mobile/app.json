@@ -2,7 +2,7 @@
   "expo": {
     "name": "FeatherTranskript",
     "slug": "feathertranskript",
-    "version": "1.3.0",
+    "version": "1.3.6",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -21,11 +21,8 @@
     },
     "android": {
       "package": "com.feathertranskript.app",
-      "versionCode": 1,
+      "versionCode": 15,
       "permissions": [
-        "RECORD_AUDIO",
-        "READ_EXTERNAL_STORAGE",
-        "WRITE_EXTERNAL_STORAGE",
         "android.permission.RECORD_AUDIO",
         "android.permission.MODIFY_AUDIO_SETTINGS"
       ],
@@ -52,6 +49,13 @@
       "expo-av",
       "expo-system-ui",
       "./plugins/withDayNightTheme.js",
+      [
+        "expo-localization",
+        {
+          "allowDynamicLocaleChangesAndroid": true
+        }
+      ],
+      "./plugins/withAndroidCleanup.js",
       "expo-font"
     ],
     "extra": {
