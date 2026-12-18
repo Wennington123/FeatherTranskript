@@ -1,4 +1,4 @@
-const { withAndroidManifest, withDangerousMod, AndroidConfig } = require('@expo/config-plugins');
+const { withAndroidManifest, withAppBuildGradle, withDangerousMod, AndroidConfig } = require('@expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
 
@@ -62,7 +62,29 @@ function withManifestCleanup(config) {
   });
 }
 
-/** F-Droid: idiomas suportados (en base, pt-BR) + limpeza de permissões não usadas. */
+function withArmOnlyPackaging(config) {
+  return withAppBuildGradle(config, (cfg) => {
+    if (cfg.modResults.language !== 'groovy') return cfg;
+    const marker = '// FT_ARM_ONLY_PACKAGING';
+    if (!cfg.modResults.contents.includes(marker)) {
+      cfg.modResults.contents += [
+        '',
+        marker,
+        'android {',
+        '    packagingOptions {',
+        '        jniLibs {',
+        '            excludes += ["lib/x86/**", "lib/x86_64/**"]',
+        '        }',
+        '    }',
+        '}',
+        '',
+      ].join('\n');
+    }
+    return cfg;
+  });
+}
+
+/** F-Droid: idiomas suportados (en base, pt-BR) + limpeza de permissões e ABIs. */
 module.exports = function withAndroidCleanup(config) {
-  return withManifestCleanup(withLocalesConfig(config));
+  return withArmOnlyPackaging(withManifestCleanup(withLocalesConfig(config)));
 };
