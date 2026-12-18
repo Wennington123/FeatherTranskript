@@ -1,4 +1,7 @@
-const { withAndroidManifest, withAppBuildGradle, withDangerousMod, AndroidConfig } = require('@expo/config-plugins');
+const {
+  withAndroidManifest, withAppBuildGradle, withDangerousMod, withGradleProperties,
+  AndroidConfig,
+} = require('@expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
 
@@ -71,6 +74,13 @@ function withArmOnlyPackaging(config) {
         '',
         marker,
         'android {',
+        '    defaultConfig {',
+        '        ndk {',
+        '            // React Native adiciona pickFirsts para libfbjni/libc++_shared/libhermes',
+        '            // (que têm prioridade sobre excludes); abiFilters remove os restantes x86/x86_64.',
+        '            abiFilters "arm64-v8a", "armeabi-v7a"',
+        '        }',
+        '    }',
         '    packagingOptions {',
         '        jniLibs {',
         '            excludes += ["lib/x86/**", "lib/x86_64/**"]',
@@ -84,7 +94,17 @@ function withArmOnlyPackaging(config) {
   });
 }
 
-/** F-Droid: idiomas suportados (en base, pt-BR) + limpeza de permissões e ABIs. */
+function withReleaseProps(config) {
+  return withGradleProperties(config, (cfg) => {
+    const props = cfg.modResults;
+    const item = props.find((p) => p.type === 'property' && p.key === 'reactNativeArchitectures');
+    if (item) item.value = 'arm64-v8a,armeabi-v7a';
+    else props.push({ type: 'property', key: 'reactNativeArchitectures', value: 'arm64-v8a,armeabi-v7a' });
+    return cfg;
+  });
+}
+
+/** F-Droid: idiomas suportados (en base, pt-BR) + limpeza de permissões/ABIs. */
 module.exports = function withAndroidCleanup(config) {
-  return withArmOnlyPackaging(withManifestCleanup(withLocalesConfig(config)));
+  return withReleaseProps(withArmOnlyPackaging(withManifestCleanup(withLocalesConfig(config))));
 };
